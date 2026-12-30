@@ -137,8 +137,8 @@ Tuần dự kiến: Week 03. Phụ thuộc: Phase 1.
   - Người dùng kiểm tra extraction; snapshot confirmed không sửa trực tiếp.
 - [x] ~~Kết nối UI S02 CV Setup và S03 JD Setup~~
   - S02 nhận CV text/PDF; S03 nhận JD text và lưu URL provenance tùy chọn mà không fetch. Hai màn hỗ trợ review/edit/add/delete/confirm và retry trên source đã lưu; lifecycle/API được kiểm thử trên PostgreSQL tạm. Kiểm thử tương tác UI trong browser chưa có DOM runner; extraction dev-set evaluation vẫn là task riêng bên dưới.
-- [ ] Kiểm thử input lifecycle và đo extraction trên dev set
-  - Phát hiện lỗi nhập liệu, confirm và normalization trước benchmark cuối.
+- [x] ~~Kiểm thử input lifecycle và đo extraction trên dev set~~
+  - Lifecycle CV/JD và API: `backend/tests` đạt 215 passed với PostgreSQL disposable, không skip. Extraction diagnostic chỉ dùng `ext-01`/`ext-02` (2 synthetic illustrative cases): 2/2 exact mention matches; mention-level micro precision/recall/F1, polarity accuracy và normalization accuracy đều 1.0. Đây không phải benchmark; ngưỡng Macro F1 ≥ 0,85 trên 150 đoạn vẫn `Not Run`; không dùng `ext-03`.
 
 Superpowers Documents (dự kiến cho phạm vi COMPLEX):
 

@@ -1,0 +1,32 @@
+{
+  "review_version": 1,
+  "review_id": "phase3-repo-evidence-pilot-owner-review-2026-12-30",
+  "recorded_on": "2026-12-30",
+  "reviewer": "project_owner",
+  "review_mode": "owner_review",
+  "decision": "approved",
+  "evidence": {
+    "channel": "project conversation",
+    "initial_statement": "Duyệt: p3-ev-01, p3-ev-02, p3-ev-04. Cần sửa trước khi duyệt: p3-ev-03 — đổi line_end từ 165 → 187",
+    "followup_statement": "tôi xác nhận",
+    "followup_context": "Confirmation in response to the request to approve p3-ev-03 after its line_end was corrected to 187."
+  },
+  "approved_case_ids": ["p3-ev-01", "p3-ev-02", "p3-ev-03", "p3-ev-04"],
+  "approved_case_sha256": {
+    "p3-ev-01": "15d6bbe144dc3ceeccc23ae946dc2dcc0b7a98af7c0f953f60a1181e275bb3b2",
+    "p3-ev-02": "8432cfc4a3bde19861ea6fb2c0a7ee8b4384a44a1d8e7a25d0baf6b930d49dd2",
+    "p3-ev-03": "64e8b11959bb96e20901da969e08bedc84fd224461d841bc64083b3143a20f44",
+    "p3-ev-04": "ea9d1945cd4b39b43b19ecd5e03b38e5f326d4b953e9843455522b9bf7163a05"
+  },
+  "rubric_sha256": "783d09a5580db2e85255b305bf72f988447dc5b1277626baf82c0ebf6873062a",
+  "pending_case_ids": [],
+  "requested_change": {
+    "case_id": "p3-ev-03",
+    "line_end": [165, 187]
+  },
+  "application_rule": "Listed cases are owner-reviewed only while their individual line SHA-256 and rubric SHA-256 match. Inline annotations retain drafting history; any mismatch needs a new review.",
+  "limits": [
+    "The owner explicitly confirmed p3-ev-03 only after its locator correction.",
+    "The pilot is not a frozen gold set or a benchmark."
+  ]
+}

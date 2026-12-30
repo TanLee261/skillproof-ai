@@ -153,11 +153,11 @@ Kết quả mong đợi: Repo snapshot pinned commit có chunk/locator và trạ
 
 Tuần dự kiến: Week 04. Phụ thuộc: Phase 1; dùng hồ sơ Phase 2 cho luồng tích hợp.
 
-- [ ] Chuẩn bị repo Python fixture có quyền sử dụng và snapshot pinned commit
+- [x] Chuẩn bị repo Python fixture có quyền sử dụng và snapshot pinned commit
   - Mục tiêu của brief là 30 repo; ghi license, commit SHA, provenance và tiêu chí chọn theo ba vai trò, không thực thi code repo.
-- [ ] Gán nhãn cặp kỹ năng–bằng chứng trên repo fixture
+- [x] Gán nhãn cặp kỹ năng–bằng chứng trên repo fixture
   - Ghi locator cho E2/E3, ca dependency chỉ có cấu hình và ca không đủ bằng chứng; E1 lấy từ CV, không gán cho riêng repo. Tách repo lineage giữa dev/test.
-- [ ] Tích hợp GitHub API, lấy repository metadata và commit SHA
+- [x] Tích hợp GitHub API, lấy repository metadata và commit SHA
   - Pin snapshot tại commit cụ thể; chốt quyền truy cập repo trước khi thu thập.
 - [ ] Phân tích Python AST, dependency và cấu hình
   - Thu dữ kiện phục vụ E2/E3; không thực thi code repository.

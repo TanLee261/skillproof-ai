@@ -93,6 +93,22 @@ và thoát (smoke/test), dùng `python -m app.worker --once`; mặc định modu
 liên tục, recover lease hết hạn và claim metadata-index job. CV/JD draft API
 vẫn chạy đồng bộ và không enqueue job.
 UUID không phải cơ chế xác thực; chỉ sử dụng API local/localhost.
+
+## GitHub public metadata (Phase 3)
+
+`app.github_public.resolve_public_repository("owner/repo", ref=None)` đọc
+metadata qua GitHub REST API và trả URL canonical, nhánh mặc định, **full commit
+SHA** cho ref được chọn (mặc định nhánh mặc định). Bước này không tải code,
+không ghi DB, không mở HTTP route và không hỗ trợ private repo/token. Việc
+đọc/copy code và kiểm quyền sử dụng trước ingest thuộc các bước Phase 3 sau;
+consumer phải dùng SHA đã pin, không đọc lại HEAD của nhánh.
+
+Input chỉ nhận `owner/repo` và ref hợp lệ; request dùng GitHub HTTPS cố định,
+timeout, giới hạn response và chặn redirect. `GitHubLookupError` có `code`
+an toàn và `retryable` để caller xử lý lỗi/giới hạn API; không trả raw upstream
+response. Test dùng transport giả, không gọi GitHub thật:
+`PYTHONPATH=backend backend/.venv/bin/python -m pytest backend/tests/test_github_public.py -q`.
+
 `/health/live` không cần DB; `/health/ready` kiểm PostgreSQL/extension vector
 và trả 503 nếu thiếu cấu hình hoặc DB không sẵn sàng. Chạy standalone cần tự
 export `POSTGRES_HOST/PORT/DB/USER/PASSWORD`; không tự load `.env`.

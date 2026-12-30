@@ -9,6 +9,15 @@
 - [18 ca giả lập](fixtures/starter-cases.jsonl) và
   [manifest draft](manifests/starter-v1.json): 12 dev, 6 test minh họa,
   không giao profile/repo lineage giữa hai split.
+- [Pilot nhãn repo Phase 3](manifests/phase3-repo-evidence-pilot.json) có
+  [4 case dev](fixtures/phase3-repo-evidence-pilot.jsonl): E2 config-only,
+  hai E3 logic code, E0 giới hạn trong snapshot chọn lọc. Theo
+  [biên bản duyệt từng case](reviews/phase3-repo-evidence-pilot-owner-review.json),
+  cả 4 case đã được owner duyệt sau khi `p3-ev-03` sửa locator. Chỉ áp dụng
+  trạng thái đã duyệt khi checksum của
+  từng case và rubric khớp biên bản; pilot chưa phải gold. Kiểm locator/checksum
+  nguồn trên snapshot local trong `data/repositories/phase3-fixtures-v1`
+  (không được commit).
 
 Chủ dự án đã rà soát và duyệt rubric cùng 18 nhãn do AI soạn; xem
 [biên bản duyệt](reviews/starter-v1-owner-approval.json). Trạng thái hiện tại

@@ -19,11 +19,17 @@ def _digest(value: dict) -> str:
                              separators=(",", ":")).encode("utf-8")).hexdigest()
 
 
-def metadata_request_fingerprint(index: IndexVersion) -> str:
+def metadata_request_fingerprint(
+    index: IndexVersion,
+    expected_active_index_id: UUID | None,
+) -> str:
     """Fingerprint the exact build identity/config that a job is permitted to publish."""
     return _digest({
         "builder_version": index.builder_version, "candidate_id": str(index.id),
         "config_sha256": index.config_sha256, "corpus_version_id": str(index.corpus_version_id),
+        "expected_active_index_id": (
+            str(expected_active_index_id) if expected_active_index_id else None
+        ),
         "purpose": index.purpose, "representation": index.representation,
         "version_no": index.version_no,
     })
@@ -175,8 +181,11 @@ def _publish_metadata(session: Session, candidate_id: UUID, expected_active_id: 
             index.purpose not in {"skill_normalization", "learning_resources"} or
             index.state != "validated" or index.representation != "metadata"):
         raise ValueError("candidate is not a validated KB metadata index")
+    parameter_expected_active = job.parameters.get("expected_active_index_id")
+    expected_active = str(expected_active_id) if expected_active_id else None
     if (job.corpus_version_id != corpus.id
-            or job.request_sha256 != metadata_request_fingerprint(index)):
+            or parameter_expected_active != expected_active
+            or job.request_sha256 != metadata_request_fingerprint(index, expected_active_id)):
         raise ValueError("job fingerprint or pinned corpus does not match candidate")
     if not _config_matches(index, corpus):
         raise ValueError("candidate config differs from pinned corpus")

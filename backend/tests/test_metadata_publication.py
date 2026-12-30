@@ -70,11 +70,21 @@ def _validated(migrated, index_id: UUID) -> None:
 def _worker(migrated, index_id: UUID) -> tuple[UUID, UUID]:
     with Session(migrated) as session:
         index = session.get(IndexVersion, index_id)
+        expected_active_id = session.scalar(sa.select(IndexVersion.id).where(
+            IndexVersion.scope_id == index.scope_id,
+            IndexVersion.purpose == index.purpose,
+            IndexVersion.state == "active",
+        ))
         job_id = enqueue(session, index.scope_id, "metadata_index", f"build:{index.id}",
-                         metadata_request_fingerprint(index))
+                         metadata_request_fingerprint(index, expected_active_id))
         job = session.get(Job, job_id)
         job.target_index_id = index.id
         job.corpus_version_id = index.corpus_version_id
+        job.parameters = {
+            "expected_active_index_id": (
+                str(expected_active_id) if expected_active_id else None
+            ),
+        }
         session.commit()
     with Session(migrated) as session:
         claimed = claim(session)
@@ -157,6 +167,16 @@ def test_publish_finishes_job_and_atomically_replaces_current(migrated, pilot):
         assert job.finished_at is not None and job.lease_token is None
         assert job.result_ref["index_version_id"] == str(second)
         assert _current(migrated, second) == second
+
+
+def test_metadata_request_fingerprint_includes_expected_active_index(migrated, pilot):
+    candidate = _stage(migrated, pilot)
+    with Session(migrated) as session:
+        index = session.get(IndexVersion, candidate)
+        no_active = metadata_request_fingerprint(index, None)
+        expected_active = metadata_request_fingerprint(index, UUID(int=1))
+
+    assert no_active != expected_active
 
 
 def test_failure_between_retire_and_activate_keeps_previous_active(migrated, pilot):

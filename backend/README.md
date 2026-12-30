@@ -109,6 +109,26 @@ an toàn và `retryable` để caller xử lý lỗi/giới hạn API; không tr
 response. Test dùng transport giả, không gọi GitHub thật:
 `PYTHONPATH=backend backend/.venv/bin/python -m pytest backend/tests/test_github_public.py -q`.
 
+## Dữ kiện tĩnh từ repository fixture đã pin
+
+`app.repo_static.scan_pinned_repo(repository, project_root=Path(...))` nhận
+**một entry** từ `data/manifests/phase3-repo-fixtures-v1.json` và đọc snapshot
+local tương ứng. Service kiểm SHA-256 inventory và từng file được chọn trước
+khi đọc, không import/chạy code repo hoặc truy cập mạng. `ScanResult` trả
+`facts` AST (imports, class/function), khai báo dependency và khóa cấu hình
+với đường dẫn, dòng và commit SHA; `issues`, `scanned_paths`, `source_state`
+cho biết giới hạn phạm vi nguồn đã đọc. Không trả giá trị cấu hình hoặc URL
+dependency. `complete` chỉ có nghĩa đã đọc đủ **snapshot được chọn**, không
+phải toàn bộ repository upstream.
+
+Parser hỗ trợ Python, TOML, CFG/INI và `requirements*.txt`. YAML, Dockerfile và dòng
+dependency URL/editable/include chưa hỗ trợ được ghi issue `incomplete`;
+file sai checksum, không đọc được hoặc sai cú pháp cũng không được diễn giải
+thành “không có bằng chứng”. Đây chỉ là service local, chưa có route, job,
+chunk/index, tải repository mới, xử lý secret cho index hoặc gán E2/E3.
+Chạy test: `PYTHONPATH=backend backend/.venv/bin/python -m pytest
+backend/tests/test_repo_static.py backend/tests/test_repo_static_parsers.py -q`.
+
 `/health/live` không cần DB; `/health/ready` kiểm PostgreSQL/extension vector
 và trả 503 nếu thiếu cấu hình hoặc DB không sẵn sàng. Chạy standalone cần tự
 export `POSTGRES_HOST/PORT/DB/USER/PASSWORD`; không tự load `.env`.

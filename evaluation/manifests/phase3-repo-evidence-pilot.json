@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "pilot_id": "phase3-repo-evidence-pilot",
+  "status": "owner_reviewed",
+  "review_record": "evaluation/reviews/phase3-repo-evidence-pilot-owner-review.json",
+  "source_manifest": "data/manifests/phase3-repo-fixtures-v1.json",
+  "cases_path": "evaluation/fixtures/phase3-repo-evidence-pilot.jsonl",
+  "split": "dev",
+  "case_ids": ["p3-ev-01", "p3-ev-02", "p3-ev-03", "p3-ev-04"],
+  "limitations": "Selected pinned files only; E0 is not lack of ability. Repository authorship and individual competence are not inferred. Test split is not used; not gold and not a benchmark."
+}

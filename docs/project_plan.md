@@ -97,10 +97,10 @@ Tuần dự kiến: Week 02. Phụ thuộc: Phase 0.
   - Review r2 giữ 3 quan hệ nghề `close`, Data Scientist `related`/`close` chưa chắc chắn và `exact` bị từ chối; SQL giữ một URI/cả hai locator, digital data processing chờ metadata upstream. [Revision r3](../data/manifests/phase1-taxonomy-r3.json) bổ sung 11 ID `skillproof-ai` sau [rà soát ranh giới](llm-taxonomy-final-review.md), giữ nguyên 387 URI ESCO và 19 Element ID O*NET. Nhóm LLM 12–16 vẫn đề xuất; không có prerequisite, merge hoặc liên kết nghề mới; chưa nhập DB. Bổ sung taxonomy không mở rộng tính năng MVP. Chuẩn hóa liên nguồn vẫn chưa hoàn tất.
 - [x] ~~Lưu source, provenance, scope và corpus/index version~~
   - Giữ nguồn gốc dữ liệu và phạm vi truy cập nhất quán.
-- [ ] Xây worker, job status và polling contract
-  - Đã kiểm thử service enqueue/claim/heartbeat/recovery (Task 3) và có GET job status theo ID; còn worker runner, API khởi tạo tác vụ `202`, polling contract tích hợp và xử lý lỗi task thực.
+- [x] ~~Xây worker, job status và polling contract~~
+  - `metadata_index` có API enqueue `202` idempotent, polling theo knowledge scope và worker Compose riêng dùng PostgreSQL queue/lease fencing. Worker validate/publish metadata candidate; CV/JD draft vẫn đồng bộ. Full backend suite trong checkout chính: 229 passed trên PostgreSQL tạm; one-shot subprocess, retry/recovery/fencing và Compose config đã kiểm chứng. Chưa có frontend polling UI; scope worker hiện chỉ xử lý `metadata_index`.
 - [x] ~~Xây retry idempotent và validate/activate index version~~
-  - Đã kiểm thử service retry idempotent (Task 3), stage/validate/publish metadata nguyên tử (Task 4), và diễn tập backup/restore DB tạm (Task 5); còn tích hợp worker/API thực tế.
+  - Đã kiểm thử service retry idempotent (Task 3), stage/validate/publish metadata nguyên tử (Task 4), và diễn tập backup/restore DB tạm (Task 5); metadata publication nay đã tích hợp worker/API.
 - [x] ~~Kiểm thử constraint, scope isolation và failure/rollback~~
   - Đã kiểm constraint/rollback và restore DB nền trên PostgreSQL test (Tasks 1–5); còn scope/file/private workflow của các feature sau.
 
@@ -153,11 +153,11 @@ Kết quả mong đợi: Repo snapshot pinned commit có chunk/locator và trạ
 
 Tuần dự kiến: Week 04. Phụ thuộc: Phase 1; dùng hồ sơ Phase 2 cho luồng tích hợp.
 
-- [ ] Chuẩn bị repo Python fixture có quyền sử dụng và snapshot pinned commit
+- [x] Chuẩn bị repo Python fixture có quyền sử dụng và snapshot pinned commit
   - Mục tiêu của brief là 30 repo; ghi license, commit SHA, provenance và tiêu chí chọn theo ba vai trò, không thực thi code repo.
-- [ ] Gán nhãn cặp kỹ năng–bằng chứng trên repo fixture
+- [x] Gán nhãn cặp kỹ năng–bằng chứng trên repo fixture
   - Ghi locator cho E2/E3, ca dependency chỉ có cấu hình và ca không đủ bằng chứng; E1 lấy từ CV, không gán cho riêng repo. Tách repo lineage giữa dev/test.
-- [ ] Tích hợp GitHub API, lấy repository metadata và commit SHA
+- [x] Tích hợp GitHub API, lấy repository metadata và commit SHA
   - Pin snapshot tại commit cụ thể; chốt quyền truy cập repo trước khi thu thập.
 - [ ] Phân tích Python AST, dependency và cấu hình
   - Thu dữ kiện phục vụ E2/E3; không thực thi code repository.

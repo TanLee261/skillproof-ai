@@ -1,0 +1,1297 @@
+{
+  "schema_version": 1,
+  "corpus_version": "phase3-repo-fixtures-v1",
+  "prepared_at": "2026-12-30T06:04:43.217045+00:00",
+  "status": "prepared_static_fixtures",
+  "purpose": "Local fixture preparation only; no repository execution, product ingestion, E-level labels or indexing benchmark.",
+  "snapshot_policy": {
+    "kind": "selected_files_at_pinned_commit",
+    "selection": [
+      "Python (*.py)",
+      "TOML/CFG/INI/YAML configuration",
+      "requirements*.txt",
+      "Dockerfile*",
+      "LICENSE*/LICENCE*/COPYING*/NOTICE*"
+    ],
+    "exclusions": [
+      "Non-selected files including notebooks, media, model weights and datasets",
+      "Symlinks/submodules",
+      "Binary/non-UTF8 files",
+      "Files larger than 1,000,000 bytes",
+      "Vendor directories",
+      "Every file flagged by Gitleaks",
+      "Exact nontrivial Python duplicates across dev/test removed from test"
+    ],
+    "file_content": "Unmodified upstream bytes, verified against Git blob SHA-1; SHA-256 inventory. Subsets are not full repository mirrors.",
+    "execution": "No repository imports, installation, tests, hooks or code execution. Git global/system config disabled during acquisition; hooks disabled.",
+    "acquisition": "git fetch --depth=1 --filter=blob:none origin <commit_sha>, sparse checkout; local static copy only.",
+    "storage": "data/repositories/phase3-fixtures-v1; raw Git cache in data/repositories/phase3-v1 is not an indexing input."
+  },
+  "split_policy": {
+    "status": "development_split_not_frozen_gold",
+    "lineage": "Canonical upstream repo, conservatively group Karpathy projects, Flask/flasky and agate/csvkit; all descendants inherit the same split.",
+    "limitation": "No claim of exhaustive semantic clone detection. Future discovered derivatives must remain in the same lineage/split."
+  },
+  "repositories": [
+    {
+      "repository": "karpathy/micrograd",
+      "repository_url": "https://github.com/karpathy/micrograd",
+      "role": "ai_llm",
+      "selection_reason": "Small autograd and neural network implementation",
+      "commit_sha": "7bc720e951fe422b8f8814aa5aa1b64121d26b4c",
+      "commit_url": "https://github.com/karpathy/micrograd/commit/7bc720e951fe422b8f8814aa5aa1b64121d26b4c",
+      "lineage_id": "github:karpathy-model-family",
+      "split": "dev",
+      "provenance": {
+        "origin": "Public upstream GitHub repository selected in this conversation",
+        "fork": false,
+        "acquisition": "Git protocol; pinned commit resolved locally",
+        "commit_object_verified": true
+      },
+      "license": {
+        "spdx_id": "MIT",
+        "path": "LICENSE",
+        "url": "https://github.com/karpathy/micrograd/blob/7bc720e951fe422b8f8814aa5aa1b64121d26b4c/LICENSE",
+        "rights_basis": "Upstream open-source license retained verbatim with notices; local static analysis fixture. No rights inferred for external datasets/models.",
+        "scope": "Selected source/config files; excluded vendored directories. Nested license/notice files retained.",
+        "sha256": "f372f582c99dc5b0e8dcf5ca5542183a735365468857ec6416af628490187cc1"
+      },
+      "snapshot_path": "data/repositories/phase3-fixtures-v1/karpathy--micrograd/7bc720e951fe422b8f8814aa5aa1b64121d26b4c",
+      "inventory_path": "data/repositories/phase3-v1/karpathy--micrograd/fixture-inventory.json",
+      "inventory_sha256": "388ca4ab579d150214baf11e63b0c66d8216ff1b2ecd44d587561a1c3c1ab86b",
+      "file_count": 6,
+      "python_file_count": 5,
+      "total_bytes": 7611,
+      "excluded_counts": {
+        "outside_python_config_license_selection": 7
+      }
+    },
+    {
+      "repository": "karpathy/minGPT",
+      "repository_url": "https://github.com/karpathy/minGPT",
+      "role": "ai_llm",
+      "selection_reason": "Compact GPT model and training code",
+      "commit_sha": "37baab71b9abea1b76ab957409a1cc2fbfba8a26",
+      "commit_url": "https://github.com/karpathy/minGPT/commit/37baab71b9abea1b76ab957409a1cc2fbfba8a26",
+      "lineage_id": "github:karpathy-model-family",
+      "split": "dev",
+      "provenance": {
+        "origin": "Public upstream GitHub repository selected in this conversation",
+        "fork": false,
+        "acquisition": "Git protocol; pinned commit resolved locally",
+        "commit_object_verified": true
+      },
+      "license": {
+        "spdx_id": "MIT",
+        "path": "LICENSE",
+        "url": "https://github.com/karpathy/minGPT/blob/37baab71b9abea1b76ab957409a1cc2fbfba8a26/LICENSE",
+        "rights_basis": "Upstream open-source license retained verbatim with notices; local static analysis fixture. No rights inferred for external datasets/models.",
+        "scope": "Selected source/config files; excluded vendored directories. Nested license/notice files retained.",
+        "sha256": "f372f582c99dc5b0e8dcf5ca5542183a735365468857ec6416af628490187cc1"
+      },
+      "snapshot_path": "data/repositories/phase3-fixtures-v1/karpathy--minGPT/37baab71b9abea1b76ab957409a1cc2fbfba8a26",
+      "inventory_path": "data/repositories/phase3-v1/karpathy--minGPT/fixture-inventory.json",
+      "inventory_sha256": "2456f647bfa4612fafd3f1cab6c4235f30f5854af01598f0c1d2f8750986743c",
+      "file_count": 10,
+      "python_file_count": 9,
+      "total_bytes": 53407,
+      "excluded_counts": {
+        "outside_python_config_license_selection": 8
+      }
+    },
+    {
+      "repository": "karpathy/nanoGPT",
+      "repository_url": "https://github.com/karpathy/nanoGPT",
+      "role": "ai_llm",
+      "selection_reason": "Training configuration and transformer implementation",
+      "commit_sha": "3adf61e154c3fe3fca428ad6bc3818b27a3b8291",
+      "commit_url": "https://github.com/karpathy/nanoGPT/commit/3adf61e154c3fe3fca428ad6bc3818b27a3b8291",
+      "lineage_id": "github:karpathy-model-family",
+      "split": "dev",
+      "provenance": {
+        "origin": "Public upstream GitHub repository selected in this conversation",
+        "fork": false,
+        "acquisition": "Git protocol; pinned commit resolved locally",
+        "commit_object_verified": true
+      },
+      "license": {
+        "spdx_id": "MIT",
+        "path": "LICENSE",
+        "url": "https://github.com/karpathy/nanoGPT/blob/3adf61e154c3fe3fca428ad6bc3818b27a3b8291/LICENSE",
+        "rights_basis": "Upstream open-source license retained verbatim with notices; local static analysis fixture. No rights inferred for external datasets/models.",
+        "scope": "Selected source/config files; excluded vendored directories. Nested license/notice files retained.",
+        "sha256": "a59ec5cdb1c1e447e5266a014b3e7ded511f8d6e5a08931e931c87490ff821fe"
+      },
+      "snapshot_path": "data/repositories/phase3-fixtures-v1/karpathy--nanoGPT/3adf61e154c3fe3fca428ad6bc3818b27a3b8291",
+      "inventory_path": "data/repositories/phase3-v1/karpathy--nanoGPT/fixture-inventory.json",
+      "inventory_sha256": "4b5741111a7de0b518267a6d8c18bfda2bc28df73f308501c77be00086851670",
+      "file_count": 16,
+      "python_file_count": 15,
+      "total_bytes": 52742,
+      "excluded_counts": {
+        "outside_python_config_license_selection": 10
+      }
+    },
+    {
+      "repository": "karpathy/makemore",
+      "repository_url": "https://github.com/karpathy/makemore",
+      "role": "ai_llm",
+      "selection_reason": "Minimal character-level language model",
+      "commit_sha": "988aa59e4d8fefa526d06f3b453ad116258398d4",
+      "commit_url": "https://github.com/karpathy/makemore/commit/988aa59e4d8fefa526d06f3b453ad116258398d4",
+      "lineage_id": "github:karpathy-model-family",
+      "split": "dev",
+      "provenance": {
+        "origin": "Public upstream GitHub repository selected in this conversation",
+        "fork": false,
+        "acquisition": "Git protocol; pinned commit resolved locally",
+        "commit_object_verified": true
+      },
+      "license": {
+        "spdx_id": "MIT",
+        "path": "LICENSE",
+        "url": "https://github.com/karpathy/makemore/blob/988aa59e4d8fefa526d06f3b453ad116258398d4/LICENSE",
+        "rights_basis": "Upstream open-source license retained verbatim with notices; local static analysis fixture. No rights inferred for external datasets/models.",
+        "scope": "Selected source/config files; excluded vendored directories. Nested license/notice files retained.",
+        "sha256": "a59ec5cdb1c1e447e5266a014b3e7ded511f8d6e5a08931e931c87490ff821fe"
+      },
+      "snapshot_path": "data/repositories/phase3-fixtures-v1/karpathy--makemore/988aa59e4d8fefa526d06f3b453ad116258398d4",
+      "inventory_path": "data/repositories/phase3-v1/karpathy--makemore/fixture-inventory.json",
+      "inventory_sha256": "edafc33e7d0dfb24b2d3032f6efdf286ba99418c7b8ed3f23b1da9d2566d6803",
+      "file_count": 2,
+      "python_file_count": 1,
+      "total_bytes": 30731,
+      "excluded_counts": {
+        "outside_python_config_license_selection": 2
+      }
+    },
+    {
+      "repository": "karpathy/minbpe",
+      "repository_url": "https://github.com/karpathy/minbpe",
+      "role": "ai_llm",
+      "selection_reason": "BPE tokenizer implementation",
+      "commit_sha": "1acefe89412b20245db5a22d2a02001e547dc602",
+      "commit_url": "https://github.com/karpathy/minbpe/commit/1acefe89412b20245db5a22d2a02001e547dc602",
+      "lineage_id": "github:karpathy-model-family",
+      "split": "dev",
+      "provenance": {
+        "origin": "Public upstream GitHub repository selected in this conversation",
+        "fork": false,
+        "acquisition": "Git protocol; pinned commit resolved locally",
+        "commit_object_verified": true
+      },
+      "license": {
+        "spdx_id": "MIT",
+        "path": "LICENSE",
+        "url": "https://github.com/karpathy/minbpe/blob/1acefe89412b20245db5a22d2a02001e547dc602/LICENSE",
+        "rights_basis": "Upstream open-source license retained verbatim with notices; local static analysis fixture. No rights inferred for external datasets/models.",
+        "scope": "Selected source/config files; excluded vendored directories. Nested license/notice files retained.",
+        "sha256": "b722e9119803e43de016cab2d9ea86a69e29fb8cc3bdfd7b96d86b855d93e353"
+      },
+      "snapshot_path": "data/repositories/phase3-fixtures-v1/karpathy--minbpe/1acefe89412b20245db5a22d2a02001e547dc602",
+      "inventory_path": "data/repositories/phase3-v1/karpathy--minbpe/fixture-inventory.json",
+      "inventory_sha256": "49403af84775bd7090118be0074c2e153779fd1c8491da95190fa8de5e7c133d",
+      "file_count": 10,
+      "python_file_count": 8,
+      "total_bytes": 31218,
+      "excluded_counts": {
+        "outside_python_config_license_selection": 6
+      }
+    },
+    {
+      "repository": "huggingface/smolagents",
+      "repository_url": "https://github.com/huggingface/smolagents",
+      "role": "ai_llm",
+      "selection_reason": "Agent and tool orchestration",
+      "commit_sha": "e31bf18292d54d7708759a6b026f88f7cf06b6cc",
+      "commit_url": "https://github.com/huggingface/smolagents/commit/e31bf18292d54d7708759a6b026f88f7cf06b6cc",
+      "lineage_id": "github:huggingface/smolagents",
+      "split": "dev",
+      "provenance": {
+        "origin": "Public upstream GitHub repository selected in this conversation",
+        "fork": false,
+        "acquisition": "Git protocol; pinned commit resolved locally",
+        "commit_object_verified": true
+      },
+      "license": {
+        "spdx_id": "Apache-2.0",
+        "path": "LICENSE",
+        "url": "https://github.com/huggingface/smolagents/blob/e31bf18292d54d7708759a6b026f88f7cf06b6cc/LICENSE",
+        "rights_basis": "Upstream open-source license retained verbatim with notices; local static analysis fixture. No rights inferred for external datasets/models.",
+        "scope": "Selected source/config files; excluded vendored directories. Nested license/notice files retained.",
+        "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+      },
+      "snapshot_path": "data/repositories/phase3-fixtures-v1/huggingface--smolagents/e31bf18292d54d7708759a6b026f88f7cf06b6cc",
+      "inventory_path": "data/repositories/phase3-v1/huggingface--smolagents/fixture-inventory.json",
+      "inventory_sha256": "839d55983e4581166643223273455281b943f411ad3127c0752bea0cbb582b58",
+      "file_count": 94,
+      "python_file_count": 74,
+      "total_bytes": 1334921,
+      "excluded_counts": {
+        "outside_python_config_license_selection": 42
+      }
+    },
+    {
+      "repository": "stanfordnlp/dspy",
+      "repository_url": "https://github.com/stanfordnlp/dspy",
+      "role": "ai_llm",
+      "selection_reason": "LLM programming and optimization pipeline",
+      "commit_sha": "c4e2fbddae79fc6aa7a13b61095af98494dbb090",
+      "commit_url": "https://github.com/stanfordnlp/dspy/commit/c4e2fbddae79fc6aa7a13b61095af98494dbb090",
+      "lineage_id": "github:stanfordnlp/dspy",
+      "split": "dev",
+      "provenance": {
+        "origin": "Public upstream GitHub repository selected in this conversation",
+        "fork": false,
+        "acquisition": "Git protocol; pinned commit resolved locally",
+        "commit_object_verified": true
+      },
+      "license": {
+        "spdx_id": "MIT",
+        "path": "LICENSE",
+        "url": "https://github.com/stanfordnlp/dspy/blob/c4e2fbddae79fc6aa7a13b61095af98494dbb090/LICENSE",
+        "rights_basis": "Upstream open-source license retained verbatim with notices; local static analysis fixture. No rights inferred for external datasets/models.",
+        "scope": "Selected source/config files; excluded vendored directories. Nested license/notice files retained.",
+        "sha256": "fc84421fcf968a696680dacf66ad53db769f699f557690127c5ccb3f6358cfdb"
+      },
+      "snapshot_path": "data/repositories/phase3-fixtures-v1/stanfordnlp--dspy/c4e2fbddae79fc6aa7a13b61095af98494dbb090",
+      "inventory_path": "data/repositories/phase3-v1/stanfordnlp--dspy/fixture-inventory.json",
+      "inventory_sha256": "9c2014943b4ee37245c80e9371548e7ddee8617386ed31a195a65485d8016ecc",
+      "file_count": 395,
+      "python_file_count": 370,
+      "total_bytes": 4104055,
+      "excluded_counts": {
+        "outside_python_config_license_selection": 288,
+        "vendor_directory": 80,
+        "secret_scanner_flagged_file": 2
+      }
+    },
+    {
+      "repository": "huggingface/sentence-transformers",
+      "repository_url": "https://github.com/huggingface/sentence-transformers",
+      "role": "ai_llm",
+      "selection_reason": "Embedding, retrieval and reranking",
+      "commit_sha": "a664e91a001764b7ec2e9cc5fe90d0f3d7a4c0ea",
+      "commit_url": "https://github.com/huggingface/sentence-transformers/commit/a664e91a001764b7ec2e9cc5fe90d0f3d7a4c0ea",
+      "lineage_id": "github:huggingface/sentence-transformers",
+      "split": "test",
+      "provenance": {
+        "origin": "Public upstream GitHub repository selected in this conversation",
+        "fork": false,
+        "acquisition": "Git protocol; pinned commit resolved locally",
+        "commit_object_verified": true
+      },
+      "license": {
+        "spdx_id": "Apache-2.0",
+        "path": "LICENSE",
+        "url": "https://github.com/huggingface/sentence-transformers/blob/a664e91a001764b7ec2e9cc5fe90d0f3d7a4c0ea/LICENSE",
+        "rights_basis": "Upstream open-source license retained verbatim with notices; local static analysis fixture. No rights inferred for external datasets/models.",
+        "scope": "Selected source/config files; excluded vendored directories. Nested license/notice files retained.",
+        "sha256": "624b030fd62b8b989dd502d5bb6322cbc0dbb524ab9c9708f32efe33d7275735"
+      },
+      "snapshot_path": "data/repositories/phase3-fixtures-v1/huggingface--sentence-transformers/a664e91a001764b7ec2e9cc5fe90d0f3d7a4c0ea",
+      "inventory_path": "data/repositories/phase3-v1/huggingface--sentence-transformers/fixture-inventory.json",
+      "inventory_sha256": "ff24a8476a48553b6e28b0a5d8e332cd36ccf2102fa966d9f17821b2603c6427",
+      "file_count": 608,
+      "python_file_count": 598,
+      "total_bytes": 6212631,
+      "excluded_counts": {
+        "outside_python_config_license_selection": 275
+      }
+    },
+    {
+      "repository": "deepset-ai/haystack",
+      "repository_url": "https://github.com/deepset-ai/haystack",
+      "role": "ai_llm",
+      "selection_reason": "RAG components and orchestration",
+      "commit_sha": "880b1ea7d5a3af0229649ef81f5d297293da35d1",
+      "commit_url": "https://github.com/deepset-ai/haystack/commit/880b1ea7d5a3af0229649ef81f5d297293da35d1",
+      "lineage_id": "github:deepset-ai/haystack",
+      "split": "test",
+      "provenance": {
+        "origin": "Public upstream GitHub repository selected in this conversation",
+        "fork": false,
+        "acquisition": "Git protocol; pinned commit resolved locally",
+        "commit_object_verified": true
+      },
+      "license": {
+        "spdx_id": "Apache-2.0",
+        "path": "LICENSE",
+        "url": "https://github.com/deepset-ai/haystack/blob/880b1ea7d5a3af0229649ef81f5d297293da35d1/LICENSE",
+        "rights_basis": "Upstream open-source license retained verbatim with notices; local static analysis fixture. No rights inferred for external datasets/models.",
+        "scope": "Selected source/config files; excluded vendored directories. Nested license/notice files retained.",
+        "sha256": "3f0a3af7e9b0f3b6358aaa3c7501ab522a67dc5483b870e9a8b3db41ea42e249"
+      },
+      "snapshot_path": "data/repositories/phase3-fixtures-v1/deepset-ai--haystack/880b1ea7d5a3af0229649ef81f5d297293da35d1",
+      "inventory_path": "data/repositories/phase3-v1/deepset-ai--haystack/fixture-inventory.json",
+      "inventory_sha256": "4ea8db51e56c743e3901c8601f52e0b4aeca16e984c5e6c0c53b8f26540b550c",
+      "file_count": 2337,
+      "python_file_count": 601,
+      "total_bytes": 8183399,
+      "excluded_counts": {
+        "outside_python_config_license_selection": 12153,
+        "secret_scanner_flagged_file": 2
+      }
+    },
+    {
+      "repository": "guidance-ai/guidance",
+      "repository_url": "https://github.com/guidance-ai/guidance",
+      "role": "ai_llm",
+      "selection_reason": "Controlled LLM generation",
+      "commit_sha": "21b1d90dfbebff4b141df70c714c8af15aa5f4af",
+      "commit_url": "https://github.com/guidance-ai/guidance/commit/21b1d90dfbebff4b141df70c714c8af15aa5f4af",
+      "lineage_id": "github:guidance-ai/guidance",
+      "split": "test",
+      "provenance": {
+        "origin": "Public upstream GitHub repository selected in this conversation",
+        "fork": false,
+        "acquisition": "Git protocol; pinned commit resolved locally",
+        "commit_object_verified": true
+      },
+      "license": {
+        "spdx_id": "MIT",
+        "path": "LICENSE.md",
+        "url": "https://github.com/guidance-ai/guidance/blob/21b1d90dfbebff4b141df70c714c8af15aa5f4af/LICENSE.md",
+        "rights_basis": "Upstream open-source license retained verbatim with notices; local static analysis fixture. No rights inferred for external datasets/models.",
+        "scope": "Selected source/config files; excluded vendored directories. Nested license/notice files retained.",
+        "sha256": "26626ff4cdf0ff458d8c5bfde70003dceb6bb57d9e691923d349aa7e6a015677"
+      },
+      "snapshot_path": "data/repositories/phase3-fixtures-v1/guidance-ai--guidance/21b1d90dfbebff4b141df70c714c8af15aa5f4af",
+      "inventory_path": "data/repositories/phase3-v1/guidance-ai--guidance/fixture-inventory.json",
+      "inventory_sha256": "1e1f1d95f335aab5e8109c8c0dda7afaa17cc581921ffd9b2b1c2c085c171495",
+      "file_count": 175,
+      "python_file_count": 151,
+      "total_bytes": 935591,
+      "excluded_counts": {
+        "outside_python_config_license_selection": 148
+      }
+    },
+    {
+      "repository": "pallets/flask",
+      "repository_url": "https://github.com/pallets/flask",
+      "role": "backend",
+      "selection_reason": "HTTP routing and request handling",
+      "commit_sha": "49943b5a94413a530761350f04e896f76e8d620e",
+      "commit_url": "https://github.com/pallets/flask/commit/49943b5a94413a530761350f04e896f76e8d620e",
+      "lineage_id": "github:flask-family",
+      "split": "dev",
+      "provenance": {
+        "origin": "Public upstream GitHub repository selected in this conversation",
+        "fork": false,
+        "acquisition": "Git protocol; pinned commit resolved locally",
+        "commit_object_verified": true
+      },
+      "license": {
+        "spdx_id": "BSD-3-Clause",
+        "path": "LICENSE.txt",
+        "url": "https://github.com/pallets/flask/blob/49943b5a94413a530761350f04e896f76e8d620e/LICENSE.txt",
+        "rights_basis": "Upstream open-source license retained verbatim with notices; local static analysis fixture. No rights inferred for external datasets/models.",
+        "scope": "Selected source/config files; excluded vendored directories. Nested license/notice files retained.",
+        "sha256": "489a8e1108509ed98a37bb983e11e0f7e1d31f0bd8f99a79c8448e7ff37d07ea"
+      },
+      "snapshot_path": "data/repositories/phase3-fixtures-v1/pallets--flask/49943b5a94413a530761350f04e896f76e8d620e",
+      "inventory_path": "data/repositories/phase3-v1/pallets--flask/fixture-inventory.json",
+      "inventory_sha256": "731856b004228bfe3846253191a83f5f066481f8354fef23ccbf0a94c69788dd",
+      "file_count": 101,
+      "python_file_count": 83,
+      "total_bytes": 613984,
+      "excluded_counts": {
+        "outside_python_config_license_selection": 135
+      }
+    },
+    {
+      "repository": "Kludex/starlette",
+      "repository_url": "https://github.com/Kludex/starlette",
+      "role": "backend",
+      "selection_reason": "ASGI middleware and WebSocket handling",
+      "commit_sha": "a82d6354056b4a4e6454d95868677077b7fbb60d",
+      "commit_url": "https://github.com/Kludex/starlette/commit/a82d6354056b4a4e6454d95868677077b7fbb60d",
+      "lineage_id": "github:kludex/starlette",
+      "split": "dev",
+      "provenance": {
+        "origin": "Public upstream GitHub repository selected in this conversation",
+        "fork": false,
+        "acquisition": "Git protocol; pinned commit resolved locally",
+        "commit_object_verified": true
+      },
+      "license": {
+        "spdx_id": "BSD-3-Clause",
+        "path": "LICENSE.md",
+        "url": "https://github.com/Kludex/starlette/blob/a82d6354056b4a4e6454d95868677077b7fbb60d/LICENSE.md",
+        "rights_basis": "Upstream open-source license retained verbatim with notices; local static analysis fixture. No rights inferred for external datasets/models.",
+        "scope": "Selected source/config files; excluded vendored directories. Nested license/notice files retained.",
+        "sha256": "dcb95677a02240243187e964f941847d19b17821cf99e5afae684fab328c19bf"
+      },
+      "snapshot_path": "data/repositories/phase3-fixtures-v1/Kludex--starlette/a82d6354056b4a4e6454d95868677077b7fbb60d",
+      "inventory_path": "data/repositories/phase3-v1/Kludex--starlette/fixture-inventory.json",
+      "inventory_sha256": "7129062656fcaf249d8753206bc0973864dec7ef8d907d59269ab1cbd93bd5b7",
+      "file_count": 96,
+      "python_file_count": 84,
+      "total_bytes": 845677,
+      "excluded_counts": {
+        "outside_python_config_license_selection": 58
+      }
+    },
+    {
+      "repository": "bottlepy/bottle",
+      "repository_url": "https://github.com/bottlepy/bottle",
+      "role": "backend",
+      "selection_reason": "Compact web framework",
+      "commit_sha": "19c42de886f69dafe27f46cf4b0e60c61206277b",
+      "commit_url": "https://github.com/bottlepy/bottle/commit/19c42de886f69dafe27f46cf4b0e60c61206277b",
+      "lineage_id": "github:bottlepy/bottle",
+      "split": "test",
+      "provenance": {
+        "origin": "Public upstream GitHub repository selected in this conversation",
+        "fork": false,
+        "acquisition": "Git protocol; pinned commit resolved locally",
+        "commit_object_verified": true
+      },
+      "license": {
+        "spdx_id": "MIT",
+        "path": "LICENSE",
+        "url": "https://github.com/bottlepy/bottle/blob/19c42de886f69dafe27f46cf4b0e60c61206277b/LICENSE",
+        "rights_basis": "Upstream open-source license retained verbatim with notices; local static analysis fixture. No rights inferred for external datasets/models.",
+        "scope": "Selected source/config files; excluded vendored directories. Nested license/notice files retained.",
+        "sha256": "43afd5c761e9359d3111aaecf4b85a72558d5c9be035c097f8f243f4ee725c2f"
+      },
+      "snapshot_path": "data/repositories/phase3-fixtures-v1/bottlepy--bottle/19c42de886f69dafe27f46cf4b0e60c61206277b",
+      "inventory_path": "data/repositories/phase3-v1/bottlepy--bottle/fixture-inventory.json",
+      "inventory_sha256": "a16d5aaf872e40368d2ba9518de013ab0450b00a65fe6f58a342e29ab8f159ac",
+      "file_count": 37,
+      "python_file_count": 30,
+      "total_bytes": 368925,
+      "excluded_counts": {
+        "outside_python_config_license_selection": 185
+      }
+    },
+    {
+      "repository": "falconry/falcon",
+      "repository_url": "https://github.com/falconry/falcon",
+      "role": "backend",
+      "selection_reason": "REST request/response and middleware",
+      "commit_sha": "7151833b8539fa16e9d3d7f4148d038a670ea121",
+      "commit_url": "https://github.com/falconry/falcon/commit/7151833b8539fa16e9d3d7f4148d038a670ea121",
+      "lineage_id": "github:falconry/falcon",
+      "split": "dev",
+      "provenance": {
+        "origin": "Public upstream GitHub repository selected in this conversation",
+        "fork": false,
+        "acquisition": "Git protocol; pinned commit resolved locally",
+        "commit_object_verified": true
+      },
+      "license": {
+        "spdx_id": "Apache-2.0",
+        "path": "LICENSE",
+        "url": "https://github.com/falconry/falcon/blob/7151833b8539fa16e9d3d7f4148d038a670ea121/LICENSE",
+        "rights_basis": "Upstream open-source license retained verbatim with notices; local static analysis fixture. No rights inferred for external datasets/models.",
+        "scope": "Selected source/config files; excluded vendored directories. Nested license/notice files retained.",
+        "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+      },
+      "snapshot_path": "data/repositories/phase3-fixtures-v1/falconry--falcon/7151833b8539fa16e9d3d7f4148d038a670ea121",
+      "inventory_path": "data/repositories/phase3-v1/falconry--falcon/fixture-inventory.json",
+      "inventory_sha256": "32f03660febab50ea0ad46413a30284a12848fc2ac6cb699cfd79ea23bc27f9c",
+      "file_count": 285,
+      "python_file_count": 268,
+      "total_bytes": 2249909,
+      "excluded_counts": {
+        "outside_python_config_license_selection": 155
+      }
+    },
+    {
+      "repository": "hugapi/hug",
+      "repository_url": "https://github.com/hugapi/hug",
+      "role": "backend",
+      "selection_reason": "API decorators and input handling",
+      "commit_sha": "c588961850408aa1956296125e0132acd9fd84d7",
+      "commit_url": "https://github.com/hugapi/hug/commit/c588961850408aa1956296125e0132acd9fd84d7",
+      "lineage_id": "github:hugapi/hug",
+      "split": "test",
+      "provenance": {
+        "origin": "Public upstream GitHub repository selected in this conversation",
+        "fork": false,
+        "acquisition": "Git protocol; pinned commit resolved locally",
+        "commit_object_verified": true
+      },
+      "license": {
+        "spdx_id": "MIT",
+        "path": "LICENSE",
+        "url": "https://github.com/hugapi/hug/blob/c588961850408aa1956296125e0132acd9fd84d7/LICENSE",
+        "rights_basis": "Upstream open-source license retained verbatim with notices; local static analysis fixture. No rights inferred for external datasets/models.",
+        "scope": "Selected source/config files; excluded vendored directories. Nested license/notice files retained.",
+        "sha256": "99acfa7e15dbd9826e7622fba351dcf60eed2ae5771d7aa0836639792b59fbd2"
+      },
+      "snapshot_path": "data/repositories/phase3-fixtures-v1/hugapi--hug/c588961850408aa1956296125e0132acd9fd84d7",
+      "inventory_path": "data/repositories/phase3-v1/hugapi--hug/fixture-inventory.json",
+      "inventory_sha256": "60fd231d25aa86af87b17cbbc033ad4caa4a1c8b0b06bead7b0406ee967506fe",
+      "file_count": 166,
+      "python_file_count": 140,
+      "total_bytes": 544495,
+      "excluded_counts": {
+        "outside_python_config_license_selection": 54,
+        "secret_scanner_flagged_file": 2
+      }
+    },
+    {
+      "repository": "sanic-org/sanic",
+      "repository_url": "https://github.com/sanic-org/sanic",
+      "role": "backend",
+      "selection_reason": "Asynchronous web server lifecycle",
+      "commit_sha": "5ffc7b3710838eaf016d2f9612a86a08626915e5",
+      "commit_url": "https://github.com/sanic-org/sanic/commit/5ffc7b3710838eaf016d2f9612a86a08626915e5",
+      "lineage_id": "github:sanic-org/sanic",
+      "split": "test",
+      "provenance": {
+        "origin": "Public upstream GitHub repository selected in this conversation",
+        "fork": false,
+        "acquisition": "Git protocol; pinned commit resolved locally",
+        "commit_object_verified": true
+      },
+      "license": {
+        "spdx_id": "MIT",
+        "path": "LICENSE",
+        "url": "https://github.com/sanic-org/sanic/blob/5ffc7b3710838eaf016d2f9612a86a08626915e5/LICENSE",
+        "rights_basis": "Upstream open-source license retained verbatim with notices; local static analysis fixture. No rights inferred for external datasets/models.",
+        "scope": "Selected source/config files; excluded vendored directories. Nested license/notice files retained.",
+        "sha256": "cdc294c495a8d80f3fb596f257fb7b61214c7d5e5ee254852b753ff81e8e137c"
+      },
+      "snapshot_path": "data/repositories/phase3-fixtures-v1/sanic-org--sanic/5ffc7b3710838eaf016d2f9612a86a08626915e5",
+      "inventory_path": "data/repositories/phase3-v1/sanic-org--sanic/fixture-inventory.json",
+      "inventory_sha256": "d79fbe4c41aba3077056f24d2f7ed16394d38883a7093193d0953e545177d2ea",
+      "file_count": 359,
+      "python_file_count": 330,
+      "total_bytes": 1893165,
+      "excluded_counts": {
+        "outside_python_config_license_selection": 321,
+        "secret_scanner_flagged_file": 2
+      }
+    },
+    {
+      "repository": "litestar-org/litestar",
+      "repository_url": "https://github.com/litestar-org/litestar",
+      "role": "backend",
+      "selection_reason": "Routing, dependency injection and serialization",
+      "commit_sha": "8595ffa467352c02031883f39fc80792a3bdc5eb",
+      "commit_url": "https://github.com/litestar-org/litestar/commit/8595ffa467352c02031883f39fc80792a3bdc5eb",
+      "lineage_id": "github:litestar-org/litestar",
+      "split": "dev",
+      "provenance": {
+        "origin": "Public upstream GitHub repository selected in this conversation",
+        "fork": false,
+        "acquisition": "Git protocol; pinned commit resolved locally",
+        "commit_object_verified": true
+      },
+      "license": {
+        "spdx_id": "MIT",
+        "path": "LICENSE",
+        "url": "https://github.com/litestar-org/litestar/blob/8595ffa467352c02031883f39fc80792a3bdc5eb/LICENSE",
+        "rights_basis": "Upstream open-source license retained verbatim with notices; local static analysis fixture. No rights inferred for external datasets/models.",
+        "scope": "Selected source/config files; excluded vendored directories. Nested license/notice files retained.",
+        "sha256": "04d3326998a4a1b52fee53c9d56d2ecca08b2c105e1fa032b0d87d5f1881de78"
+      },
+      "snapshot_path": "data/repositories/phase3-fixtures-v1/litestar-org--litestar/8595ffa467352c02031883f39fc80792a3bdc5eb",
+      "inventory_path": "data/repositories/phase3-v1/litestar-org--litestar/fixture-inventory.json",
+      "inventory_sha256": "2276e18902bd41015cb6cf1d639995ad01e84bf19d70ec7edccdf083b6bacfc9",
+      "file_count": 1198,
+      "python_file_count": 1169,
+      "total_bytes": 4895504,
+      "excluded_counts": {
+        "outside_python_config_license_selection": 466,
+        "secret_scanner_flagged_file": 1
+      }
+    },
+    {
+      "repository": "fastapi/full-stack-fastapi-template",
+      "repository_url": "https://github.com/fastapi/full-stack-fastapi-template",
+      "role": "backend",
+      "selection_reason": "Python backend plus deployment/dependency configuration",
+      "commit_sha": "7578e890e346fad139e34ce8900fd6b72ef7ccb1",
+      "commit_url": "https://github.com/fastapi/full-stack-fastapi-template/commit/7578e890e346fad139e34ce8900fd6b72ef7ccb1",
+      "lineage_id": "github:fastapi/full-stack-fastapi-template",
+      "split": "dev",
+      "provenance": {
+        "origin": "Public upstream GitHub repository selected in this conversation",
+        "fork": false,
+        "acquisition": "Git protocol; pinned commit resolved locally",
+        "commit_object_verified": true
+      },
+      "license": {
+        "spdx_id": "MIT",
+        "path": "LICENSE",
+        "url": "https://github.com/fastapi/full-stack-fastapi-template/blob/7578e890e346fad139e34ce8900fd6b72ef7ccb1/LICENSE",
+        "rights_basis": "Upstream open-source license retained verbatim with notices; local static analysis fixture. No rights inferred for external datasets/models.",
+        "scope": "Selected source/config files; excluded vendored directories. Nested license/notice files retained.",
+        "sha256": "0bd4e76cdd06ab24cce2de5e74f490920897f90a22ad35e8403ed006d4560f48"
+      },
+      "snapshot_path": "data/repositories/phase3-fixtures-v1/fastapi--full-stack-fastapi-template/7578e890e346fad139e34ce8900fd6b72ef7ccb1",
+      "inventory_path": "data/repositories/phase3-v1/fastapi--full-stack-fastapi-template/fixture-inventory.json",
+      "inventory_sha256": "41990d39f52d45016367b4fc11b0534608165f5a8e8eba64260ba1c940aa7df6",
+      "file_count": 72,
+      "python_file_count": 43,
+      "total_bytes": 137075,
+      "excluded_counts": {
+        "symlink_or_submodule": 4,
+        "outside_python_config_license_selection": 177
+      }
+    },
+    {
+      "repository": "cookiecutter/cookiecutter-django",
+      "repository_url": "https://github.com/cookiecutter/cookiecutter-django",
+      "role": "backend",
+      "selection_reason": "Django settings and project scaffold configuration",
+      "commit_sha": "7f6f7e65cfe5274b917fd5b443b28af95262f1e5",
+      "commit_url": "https://github.com/cookiecutter/cookiecutter-django/commit/7f6f7e65cfe5274b917fd5b443b28af95262f1e5",
+      "lineage_id": "github:cookiecutter/cookiecutter-django",
+      "split": "dev",
+      "provenance": {
+        "origin": "Public upstream GitHub repository selected in this conversation",
+        "fork": false,
+        "acquisition": "Git protocol; pinned commit resolved locally",
+        "commit_object_verified": true
+      },
+      "license": {
+        "spdx_id": "BSD-3-Clause",
+        "path": "LICENSE",
+        "url": "https://github.com/cookiecutter/cookiecutter-django/blob/7f6f7e65cfe5274b917fd5b443b28af95262f1e5/LICENSE",
+        "rights_basis": "Upstream open-source license retained verbatim with notices; local static analysis fixture. No rights inferred for external datasets/models.",
+        "scope": "Selected source/config files; excluded vendored directories. Nested license/notice files retained.",
+        "sha256": "90c2362fde5fa2992fc1932a31dc8c097f0b6bc56eb715fafd1d4a39e89c860d"
+      },
+      "snapshot_path": "data/repositories/phase3-fixtures-v1/cookiecutter--cookiecutter-django/7f6f7e65cfe5274b917fd5b443b28af95262f1e5",
+      "inventory_path": "data/repositories/phase3-v1/cookiecutter--cookiecutter-django/fixture-inventory.json",
+      "inventory_sha256": "e688ccf0d721d4f0b6ad711e02a1ccba186fbdc986e9de01fa09067bb7832fa0",
+      "file_count": 112,
+      "python_file_count": 73,
+      "total_bytes": 293779,
+      "excluded_counts": {
+        "outside_python_config_license_selection": 172
+      }
+    },
+    {
+      "repository": "miguelgrinberg/flasky",
+      "repository_url": "https://github.com/miguelgrinberg/flasky",
+      "role": "backend",
+      "selection_reason": "Small application with models, views and tests",
+      "commit_sha": "3beedd640b9146b0bd65c8c2ecf402b01798bc33",
+      "commit_url": "https://github.com/miguelgrinberg/flasky/commit/3beedd640b9146b0bd65c8c2ecf402b01798bc33",
+      "lineage_id": "github:flask-family",
+      "split": "dev",
+      "provenance": {
+        "origin": "Public upstream GitHub repository selected in this conversation",
+        "fork": false,
+        "acquisition": "Git protocol; pinned commit resolved locally",
+        "commit_object_verified": true
+      },
+      "license": {
+        "spdx_id": "MIT",
+        "path": "LICENSE",
+        "url": "https://github.com/miguelgrinberg/flasky/blob/3beedd640b9146b0bd65c8c2ecf402b01798bc33/LICENSE",
+        "rights_basis": "Upstream open-source license retained verbatim with notices; local static analysis fixture. No rights inferred for external datasets/models.",
+        "scope": "Selected source/config files; excluded vendored directories. Nested license/notice files retained.",
+        "sha256": "b6bd501a2351ac4735d95f6904e67b7c9dd03568f9ed8d62b01c7d2c53aa3886"
+      },
+      "snapshot_path": "data/repositories/phase3-fixtures-v1/miguelgrinberg--flasky/3beedd640b9146b0bd65c8c2ecf402b01798bc33",
+      "inventory_path": "data/repositories/phase3-v1/miguelgrinberg--flasky/fixture-inventory.json",
+      "inventory_sha256": "6d3d9e0f2d5cc33510e0fbdce95a025f39f09a6425a8640d88864039fbb7510b",
+      "file_count": 44,
+      "python_file_count": 39,
+      "total_bytes": 92271,
+      "excluded_counts": {
+        "outside_python_config_license_selection": 41
+      }
+    },
+    {
+      "repository": "drivendataorg/cookiecutter-data-science",
+      "repository_url": "https://github.com/drivendataorg/cookiecutter-data-science",
+      "role": "data",
+      "selection_reason": "Light data project scaffold and configuration",
+      "commit_sha": "17c991b0b03668f6e36503a4416202900196f501",
+      "commit_url": "https://github.com/drivendataorg/cookiecutter-data-science/commit/17c991b0b03668f6e36503a4416202900196f501",
+      "lineage_id": "github:drivendataorg/cookiecutter-data-science",
+      "split": "dev",
+      "provenance": {
+        "origin": "Public upstream GitHub repository selected in this conversation",
+        "fork": false,
+        "acquisition": "Git protocol; pinned commit resolved locally",
+        "commit_object_verified": true
+      },
+      "license": {
+        "spdx_id": "MIT",
+        "path": "LICENSE",
+        "url": "https://github.com/drivendataorg/cookiecutter-data-science/blob/17c991b0b03668f6e36503a4416202900196f501/LICENSE",
+        "rights_basis": "Upstream open-source license retained verbatim with notices; local static analysis fixture. No rights inferred for external datasets/models.",
+        "scope": "Selected source/config files; excluded vendored directories. Nested license/notice files retained.",
+        "sha256": "2e9a57c9933fb9a2f121f54e870f02dbbb7b285e1fe2e08dfe7721ca455c97ec"
+      },
+      "snapshot_path": "data/repositories/phase3-fixtures-v1/drivendataorg--cookiecutter-data-science/17c991b0b03668f6e36503a4416202900196f501",
+      "inventory_path": "data/repositories/phase3-v1/drivendataorg--cookiecutter-data-science/fixture-inventory.json",
+      "inventory_sha256": "c5aaefd8a48448bc1c2617b4363da787a49d3e6fc51fc8ba7310a71b4f43f53f",
+      "file_count": 32,
+      "python_file_count": 22,
+      "total_bytes": 61969,
+      "excluded_counts": {
+        "outside_python_config_license_selection": 50
+      }
+    },
+    {
+      "repository": "pudo/dataset",
+      "repository_url": "https://github.com/pudo/dataset",
+      "role": "data",
+      "selection_reason": "SQL loading and transactions",
+      "commit_sha": "db592cc041014762bba55fd544e982170831f227",
+      "commit_url": "https://github.com/pudo/dataset/commit/db592cc041014762bba55fd544e982170831f227",
+      "lineage_id": "github:pudo/dataset",
+      "split": "dev",
+      "provenance": {
+        "origin": "Public upstream GitHub repository selected in this conversation",
+        "fork": false,
+        "acquisition": "Git protocol; pinned commit resolved locally",
+        "commit_object_verified": true
+      },
+      "license": {
+        "spdx_id": "MIT",
+        "path": "LICENSE",
+        "url": "https://github.com/pudo/dataset/blob/db592cc041014762bba55fd544e982170831f227/LICENSE",
+        "rights_basis": "Upstream open-source license retained verbatim with notices; local static analysis fixture. No rights inferred for external datasets/models.",
+        "scope": "Selected source/config files; excluded vendored directories. Nested license/notice files retained.",
+        "sha256": "5609ba1e1395efe2620b01d0a7a66126cb57f9b62beef9dd2ce29697346a6992"
+      },
+      "snapshot_path": "data/repositories/phase3-fixtures-v1/pudo--dataset/db592cc041014762bba55fd544e982170831f227",
+      "inventory_path": "data/repositories/phase3-v1/pudo--dataset/fixture-inventory.json",
+      "inventory_sha256": "5da043803465e4dcab128823f23649c99eb7b457b3ac4108f5beeba1549afb9f",
+      "file_count": 20,
+      "python_file_count": 12,
+      "total_bytes": 89130,
+      "excluded_counts": {
+        "outside_python_config_license_selection": 17
+      }
+    },
+    {
+      "repository": "petl-developers/petl",
+      "repository_url": "https://github.com/petl-developers/petl",
+      "role": "data",
+      "selection_reason": "Tabular ETL transformations",
+      "commit_sha": "e8eef2ac128e2220e9e2993fd10abcba9e8a393a",
+      "commit_url": "https://github.com/petl-developers/petl/commit/e8eef2ac128e2220e9e2993fd10abcba9e8a393a",
+      "lineage_id": "github:petl-developers/petl",
+      "split": "dev",
+      "provenance": {
+        "origin": "Public upstream GitHub repository selected in this conversation",
+        "fork": false,
+        "acquisition": "Git protocol; pinned commit resolved locally",
+        "commit_object_verified": true
+      },
+      "license": {
+        "spdx_id": "MIT",
+        "path": "LICENSE.txt",
+        "url": "https://github.com/petl-developers/petl/blob/e8eef2ac128e2220e9e2993fd10abcba9e8a393a/LICENSE.txt",
+        "rights_basis": "Upstream open-source license retained verbatim with notices; local static analysis fixture. No rights inferred for external datasets/models.",
+        "scope": "Selected source/config files; excluded vendored directories. Nested license/notice files retained.",
+        "sha256": "229ce990bc98e631baf741926f7f237f303f8bc2166742ab5f0f406eb76f0162"
+      },
+      "snapshot_path": "data/repositories/phase3-fixtures-v1/petl-developers--petl/e8eef2ac128e2220e9e2993fd10abcba9e8a393a",
+      "inventory_path": "data/repositories/phase3-v1/petl-developers--petl/fixture-inventory.json",
+      "inventory_sha256": "960d8e499c285dd2f1d326a24963289fea1c0e473f79718119288714cf5bbee7",
+      "file_count": 222,
+      "python_file_count": 201,
+      "total_bytes": 1598712,
+      "excluded_counts": {
+        "outside_python_config_license_selection": 42
+      }
+    },
+    {
+      "repository": "wireservice/agate",
+      "repository_url": "https://github.com/wireservice/agate",
+      "role": "data",
+      "selection_reason": "Tabular analysis and aggregation",
+      "commit_sha": "fa07f765984d049d7dd0b0ec5fae1222be85c597",
+      "commit_url": "https://github.com/wireservice/agate/commit/fa07f765984d049d7dd0b0ec5fae1222be85c597",
+      "lineage_id": "github:wireservice-table-family",
+      "split": "test",
+      "provenance": {
+        "origin": "Public upstream GitHub repository selected in this conversation",
+        "fork": false,
+        "acquisition": "Git protocol; pinned commit resolved locally",
+        "commit_object_verified": true
+      },
+      "license": {
+        "spdx_id": "MIT",
+        "path": "COPYING",
+        "url": "https://github.com/wireservice/agate/blob/fa07f765984d049d7dd0b0ec5fae1222be85c597/COPYING",
+        "rights_basis": "Upstream open-source license retained verbatim with notices; local static analysis fixture. No rights inferred for external datasets/models.",
+        "scope": "Selected source/config files; excluded vendored directories. Nested license/notice files retained.",
+        "sha256": "6e77598cff42e03907e1e7b16c8a996fcb5150a17c56ecd2b00caaa45589fa9c"
+      },
+      "snapshot_path": "data/repositories/phase3-fixtures-v1/wireservice--agate/fa07f765984d049d7dd0b0ec5fae1222be85c597",
+      "inventory_path": "data/repositories/phase3-v1/wireservice--agate/fixture-inventory.json",
+      "inventory_sha256": "41407a7106cd0d354fe61927547867c5966937808effda52a2251f95c5824b9b",
+      "file_count": 157,
+      "python_file_count": 145,
+      "total_bytes": 484126,
+      "excluded_counts": {
+        "outside_python_config_license_selection": 92
+      }
+    },
+    {
+      "repository": "wireservice/csvkit",
+      "repository_url": "https://github.com/wireservice/csvkit",
+      "role": "data",
+      "selection_reason": "CSV command-line conversion",
+      "commit_sha": "07ea46a091d5a3429a9772b8afe1725713032f7f",
+      "commit_url": "https://github.com/wireservice/csvkit/commit/07ea46a091d5a3429a9772b8afe1725713032f7f",
+      "lineage_id": "github:wireservice-table-family",
+      "split": "test",
+      "provenance": {
+        "origin": "Public upstream GitHub repository selected in this conversation",
+        "fork": false,
+        "acquisition": "Git protocol; pinned commit resolved locally",
+        "commit_object_verified": true
+      },
+      "license": {
+        "spdx_id": "MIT",
+        "path": "COPYING",
+        "url": "https://github.com/wireservice/csvkit/blob/07ea46a091d5a3429a9772b8afe1725713032f7f/COPYING",
+        "rights_basis": "Upstream open-source license retained verbatim with notices; local static analysis fixture. No rights inferred for external datasets/models.",
+        "scope": "Selected source/config files; excluded vendored directories. Nested license/notice files retained.",
+        "sha256": "8e16cf985de9056e4e3883031a8714157a7572967916a047205c16ffd3992e9e"
+      },
+      "snapshot_path": "data/repositories/phase3-fixtures-v1/wireservice--csvkit/07ea46a091d5a3429a9772b8afe1725713032f7f",
+      "inventory_path": "data/repositories/phase3-v1/wireservice--csvkit/fixture-inventory.json",
+      "inventory_sha256": "b4fb9be31f3f60b4e559931aa06effef247173e3903732485b7269c2772cde1b",
+      "file_count": 62,
+      "python_file_count": 49,
+      "total_bytes": 282516,
+      "excluded_counts": {
+        "outside_python_config_license_selection": 157
+      }
+    },
+    {
+      "repository": "mahmoud/glom",
+      "repository_url": "https://github.com/mahmoud/glom",
+      "role": "data",
+      "selection_reason": "Nested-data transformation",
+      "commit_sha": "fd70d3051a6a1bcb5152ec2d8e2cdc8e852f95e6",
+      "commit_url": "https://github.com/mahmoud/glom/commit/fd70d3051a6a1bcb5152ec2d8e2cdc8e852f95e6",
+      "lineage_id": "github:mahmoud/glom",
+      "split": "dev",
+      "provenance": {
+        "origin": "Public upstream GitHub repository selected in this conversation",
+        "fork": false,
+        "acquisition": "Git protocol; pinned commit resolved locally",
+        "commit_object_verified": true
+      },
+      "license": {
+        "spdx_id": "BSD-3-Clause",
+        "path": "LICENSE",
+        "url": "https://github.com/mahmoud/glom/blob/fd70d3051a6a1bcb5152ec2d8e2cdc8e852f95e6/LICENSE",
+        "rights_basis": "Upstream open-source license retained verbatim with notices; local static analysis fixture. No rights inferred for external datasets/models.",
+        "scope": "Selected source/config files; excluded vendored directories. Nested license/notice files retained.",
+        "sha256": "ba81ea9a55099a9c4491141f9aace8ffd1f169701815582d7a80ed57f7b625d5"
+      },
+      "snapshot_path": "data/repositories/phase3-fixtures-v1/mahmoud--glom/fd70d3051a6a1bcb5152ec2d8e2cdc8e852f95e6",
+      "inventory_path": "data/repositories/phase3-v1/mahmoud--glom/fixture-inventory.json",
+      "inventory_sha256": "a923dc95bd1a6da4ae1794d1a2ba0ea183e4c3b7f1e5d63779a76d65dc4e2b9c",
+      "file_count": 44,
+      "python_file_count": 32,
+      "total_bytes": 327377,
+      "excluded_counts": {
+        "outside_python_config_license_selection": 28
+      }
+    },
+    {
+      "repository": "pydantic/pydantic",
+      "repository_url": "https://github.com/pydantic/pydantic",
+      "role": "data",
+      "selection_reason": "Data validation and schemas",
+      "commit_sha": "46d5cfee040fbf054d1cf761dc834b7c70bcdfbb",
+      "commit_url": "https://github.com/pydantic/pydantic/commit/46d5cfee040fbf054d1cf761dc834b7c70bcdfbb",
+      "lineage_id": "github:pydantic/pydantic",
+      "split": "dev",
+      "provenance": {
+        "origin": "Public upstream GitHub repository selected in this conversation",
+        "fork": false,
+        "acquisition": "Git protocol; pinned commit resolved locally",
+        "commit_object_verified": true
+      },
+      "license": {
+        "spdx_id": "MIT",
+        "path": "LICENSE",
+        "url": "https://github.com/pydantic/pydantic/blob/46d5cfee040fbf054d1cf761dc834b7c70bcdfbb/LICENSE",
+        "rights_basis": "Upstream open-source license retained verbatim with notices; local static analysis fixture. No rights inferred for external datasets/models.",
+        "scope": "Selected source/config files; excluded vendored directories. Nested license/notice files retained.",
+        "sha256": "a9e186f3ca16b5eef84318e7a701721351a00cb7b8ae3a4394b67b49e3529ef3"
+      },
+      "snapshot_path": "data/repositories/phase3-fixtures-v1/pydantic--pydantic/46d5cfee040fbf054d1cf761dc834b7c70bcdfbb",
+      "inventory_path": "data/repositories/phase3-v1/pydantic--pydantic/fixture-inventory.json",
+      "inventory_sha256": "2fafb689e327a86cb44f5165d8e1d66fa24d8abc619e0df978b872c27c7e78f7",
+      "file_count": 3228,
+      "python_file_count": 3166,
+      "total_bytes": 9002586,
+      "excluded_counts": {
+        "outside_python_config_license_selection": 365,
+        "secret_scanner_flagged_file": 1,
+        "symlink_or_submodule": 2
+      }
+    },
+    {
+      "repository": "pandas-dev/pandas",
+      "repository_url": "https://github.com/pandas-dev/pandas",
+      "role": "data",
+      "selection_reason": "DataFrame operations and IO",
+      "commit_sha": "359127de8d6d03cc9113efa5d305a09d467d7831",
+      "commit_url": "https://github.com/pandas-dev/pandas/commit/359127de8d6d03cc9113efa5d305a09d467d7831",
+      "lineage_id": "github:pandas-dev/pandas",
+      "split": "test",
+      "provenance": {
+        "origin": "Public upstream GitHub repository selected in this conversation",
+        "fork": false,
+        "acquisition": "Git protocol; pinned commit resolved locally",
+        "commit_object_verified": true
+      },
+      "license": {
+        "spdx_id": "BSD-3-Clause",
+        "path": "LICENSE",
+        "url": "https://github.com/pandas-dev/pandas/blob/359127de8d6d03cc9113efa5d305a09d467d7831/LICENSE",
+        "rights_basis": "Upstream open-source license retained verbatim with notices; local static analysis fixture. No rights inferred for external datasets/models.",
+        "scope": "Selected source/config files; excluded vendored directories. Nested license/notice files retained.",
+        "sha256": "9850f6b5bdef7346503065807b878deb8058b976c5c329f4c4d23bf4796ce9ae"
+      },
+      "snapshot_path": "data/repositories/phase3-fixtures-v1/pandas-dev--pandas/359127de8d6d03cc9113efa5d305a09d467d7831",
+      "inventory_path": "data/repositories/phase3-v1/pandas-dev--pandas/fixture-inventory.json",
+      "inventory_sha256": "a2b2bbfecaf9af263e9573755c261919c5253b235a209808ca07ea295cb1c597",
+      "file_count": 1616,
+      "python_file_count": 1557,
+      "total_bytes": 27003409,
+      "excluded_counts": {
+        "outside_python_config_license_selection": 1086,
+        "symlink_or_submodule": 1,
+        "secret_scanner_flagged_file": 1
+      }
+    },
+    {
+      "repository": "kedro-org/kedro",
+      "repository_url": "https://github.com/kedro-org/kedro",
+      "role": "data",
+      "selection_reason": "Data pipelines and catalogs",
+      "commit_sha": "20195f1b3b3208ec7b50f5430409575b04142a15",
+      "commit_url": "https://github.com/kedro-org/kedro/commit/20195f1b3b3208ec7b50f5430409575b04142a15",
+      "lineage_id": "github:kedro-org/kedro",
+      "split": "dev",
+      "provenance": {
+        "origin": "Public upstream GitHub repository selected in this conversation",
+        "fork": false,
+        "acquisition": "Git protocol; pinned commit resolved locally",
+        "commit_object_verified": true
+      },
+      "license": {
+        "spdx_id": "Apache-2.0",
+        "path": "LICENSE.md",
+        "url": "https://github.com/kedro-org/kedro/blob/20195f1b3b3208ec7b50f5430409575b04142a15/LICENSE.md",
+        "rights_basis": "Upstream open-source license retained verbatim with notices; local static analysis fixture. No rights inferred for external datasets/models.",
+        "scope": "Selected source/config files; excluded vendored directories. Nested license/notice files retained.",
+        "sha256": "4c21250a68808488a553fb92fa0cc4bd2f9f21a150938b1799a18144ddcef510"
+      },
+      "snapshot_path": "data/repositories/phase3-fixtures-v1/kedro-org--kedro/20195f1b3b3208ec7b50f5430409575b04142a15",
+      "inventory_path": "data/repositories/phase3-v1/kedro-org--kedro/fixture-inventory.json",
+      "inventory_sha256": "12cb52b131e72e3c68edddaad53c320a95744953a6adfd74af407e6a55e47563",
+      "file_count": 314,
+      "python_file_count": 246,
+      "total_bytes": 2394596,
+      "excluded_counts": {
+        "outside_python_config_license_selection": 440
+      }
+    },
+    {
+      "repository": "meltano/meltano",
+      "repository_url": "https://github.com/meltano/meltano",
+      "role": "data",
+      "selection_reason": "ELT configuration and orchestration",
+      "commit_sha": "b769f8615ddc1b295a7c9a4df948c73c046ec3d6",
+      "commit_url": "https://github.com/meltano/meltano/commit/b769f8615ddc1b295a7c9a4df948c73c046ec3d6",
+      "lineage_id": "github:meltano/meltano",
+      "split": "dev",
+      "provenance": {
+        "origin": "Public upstream GitHub repository selected in this conversation",
+        "fork": false,
+        "acquisition": "Git protocol; pinned commit resolved locally",
+        "commit_object_verified": true
+      },
+      "license": {
+        "spdx_id": "MIT",
+        "path": "LICENSE",
+        "url": "https://github.com/meltano/meltano/blob/b769f8615ddc1b295a7c9a4df948c73c046ec3d6/LICENSE",
+        "rights_basis": "Upstream open-source license retained verbatim with notices; local static analysis fixture. No rights inferred for external datasets/models.",
+        "scope": "Selected source/config files; excluded vendored directories. Nested license/notice files retained.",
+        "sha256": "6ede9972f7bc423fdfaaedd6d8b777f4f6832b703b1cfe777e470c7a6d2e2742"
+      },
+      "snapshot_path": "data/repositories/phase3-fixtures-v1/meltano--meltano/b769f8615ddc1b295a7c9a4df948c73c046ec3d6",
+      "inventory_path": "data/repositories/phase3-v1/meltano--meltano/fixture-inventory.json",
+      "inventory_sha256": "c756f0a3c6874297d2fc069c624452d2a7643613c4c81d9bb8f4f02036ac9252",
+      "file_count": 415,
+      "python_file_count": 333,
+      "total_bytes": 2998160,
+      "excluded_counts": {
+        "outside_python_config_license_selection": 790,
+        "secret_scanner_flagged_file": 1
+      }
+    }
+  ],
+  "performance_inputs": [
+    {
+      "repository": "pallets/flask",
+      "commit_sha": "49943b5a94413a530761350f04e896f76e8d620e",
+      "split": "dev",
+      "selection": "First 100 retained files sorted Python-first then path; input list only, no indexing executed.",
+      "file_count": 100,
+      "total_bytes": 613949,
+      "files": [
+        "docs/conf.py",
+        "examples/celery/make_celery.py",
+        "examples/celery/src/task_app/__init__.py",
+        "examples/celery/src/task_app/tasks.py",
+        "examples/celery/src/task_app/views.py",
+        "examples/javascript/js_example/__init__.py",
+        "examples/javascript/js_example/views.py",
+        "examples/javascript/tests/conftest.py",
+        "examples/javascript/tests/test_js_example.py",
+        "examples/tutorial/flaskr/__init__.py",
+        "examples/tutorial/flaskr/auth.py",
+        "examples/tutorial/flaskr/blog.py",
+        "examples/tutorial/flaskr/db.py",
+        "examples/tutorial/tests/conftest.py",
+        "examples/tutorial/tests/test_auth.py",
+        "examples/tutorial/tests/test_blog.py",
+        "examples/tutorial/tests/test_db.py",
+        "examples/tutorial/tests/test_factory.py",
+        "src/flask/__init__.py",
+        "src/flask/__main__.py",
+        "src/flask/app.py",
+        "src/flask/blueprints.py",
+        "src/flask/cli.py",
+        "src/flask/config.py",
+        "src/flask/ctx.py",
+        "src/flask/debughelpers.py",
+        "src/flask/globals.py",
+        "src/flask/helpers.py",
+        "src/flask/json/__init__.py",
+        "src/flask/json/provider.py",
+        "src/flask/json/tag.py",
+        "src/flask/logging.py",
+        "src/flask/sansio/app.py",
+        "src/flask/sansio/blueprints.py",
+        "src/flask/sansio/scaffold.py",
+        "src/flask/sessions.py",
+        "src/flask/signals.py",
+        "src/flask/templating.py",
+        "src/flask/testing.py",
+        "src/flask/typing.py",
+        "src/flask/views.py",
+        "src/flask/wrappers.py",
+        "tests/conftest.py",
+        "tests/test_appctx.py",
+        "tests/test_apps/blueprintapp/__init__.py",
+        "tests/test_apps/blueprintapp/apps/__init__.py",
+        "tests/test_apps/blueprintapp/apps/admin/__init__.py",
+        "tests/test_apps/blueprintapp/apps/frontend/__init__.py",
+        "tests/test_apps/cliapp/__init__.py",
+        "tests/test_apps/cliapp/app.py",
+        "tests/test_apps/cliapp/factory.py",
+        "tests/test_apps/cliapp/importerrorapp.py",
+        "tests/test_apps/cliapp/inner1/__init__.py",
+        "tests/test_apps/cliapp/inner1/inner2/__init__.py",
+        "tests/test_apps/cliapp/inner1/inner2/flask.py",
+        "tests/test_apps/cliapp/multiapp.py",
+        "tests/test_apps/helloworld/hello.py",
+        "tests/test_apps/helloworld/wsgi.py",
+        "tests/test_apps/subdomaintestmodule/__init__.py",
+        "tests/test_async.py",
+        "tests/test_basic.py",
+        "tests/test_blueprints.py",
+        "tests/test_cli.py",
+        "tests/test_config.py",
+        "tests/test_converters.py",
+        "tests/test_helpers.py",
+        "tests/test_instance_config.py",
+        "tests/test_json.py",
+        "tests/test_json_tag.py",
+        "tests/test_logging.py",
+        "tests/test_regression.py",
+        "tests/test_reqctx.py",
+        "tests/test_request.py",
+        "tests/test_session_interface.py",
+        "tests/test_signals.py",
+        "tests/test_subclassing.py",
+        "tests/test_templating.py",
+        "tests/test_testing.py",
+        "tests/test_user_error_handler.py",
+        "tests/test_views.py",
+        "tests/type_check/typing_app_decorators.py",
+        "tests/type_check/typing_error_handler.py",
+        "tests/type_check/typing_route.py",
+        ".github/ISSUE_TEMPLATE/config.yml",
+        ".github/workflows/lock.yaml",
+        ".github/workflows/pre-commit.yaml",
+        ".github/workflows/publish.yaml",
+        ".github/workflows/tests.yaml",
+        ".github/workflows/zizmor.yaml",
+        ".pre-commit-config.yaml",
+        ".readthedocs.yaml",
+        "LICENSE.txt",
+        "docs/license.rst",
+        "examples/celery/pyproject.toml",
+        "examples/celery/requirements.txt",
+        "examples/javascript/LICENSE.txt",
+        "examples/javascript/pyproject.toml",
+        "examples/tutorial/LICENSE.txt",
+        "examples/tutorial/pyproject.toml",
+        "pyproject.toml"
+      ],
+      "p95_seconds": null,
+      "status": "Not Run"
+    },
+    {
+      "repository": "falconry/falcon",
+      "commit_sha": "7151833b8539fa16e9d3d7f4148d038a670ea121",
+      "split": "dev",
+      "selection": "First 100 retained files sorted Python-first then path; input list only, no indexing executed.",
+      "file_count": 100,
+      "total_bytes": 439569,
+      "files": [
+        "docs/conf.py",
+        "docs/ext/__init__.py",
+        "docs/ext/autodoc_customizations.py",
+        "docs/ext/cibuildwheel.py",
+        "docs/ext/doorway.py",
+        "docs/ext/falcon_releases.py",
+        "docs/ext/newsfragments.py",
+        "docs/ext/private_args.py",
+        "docs/ext/rfc.py",
+        "docs/ext/workarounds.py",
+        "e2e-tests/conftest.py",
+        "e2e-tests/server/__init__.py",
+        "e2e-tests/server/app.py",
+        "e2e-tests/server/chat.py",
+        "e2e-tests/server/hub.py",
+        "e2e-tests/server/ping.py",
+        "e2e-tests/test_e2e.py",
+        "examples/__init__.py",
+        "examples/asgilook/asgilook/__init__.py",
+        "examples/asgilook/asgilook/app.py",
+        "examples/asgilook/asgilook/asgi.py",
+        "examples/asgilook/asgilook/cache.py",
+        "examples/asgilook/asgilook/config.py",
+        "examples/asgilook/asgilook/images.py",
+        "examples/asgilook/asgilook/store.py",
+        "examples/asgilook/tests/__init__.py",
+        "examples/asgilook/tests/conftest.py",
+        "examples/asgilook/tests/test_images.py",
+        "examples/asgilook/tests/test_thumbnails.py",
+        "examples/look/look/__init__.py",
+        "examples/look/look/app.py",
+        "examples/look/look/images.py",
+        "examples/look/tests/__init__.py",
+        "examples/look/tests/conftest.py",
+        "examples/look/tests/test_app.py",
+        "examples/look/tests/test_integration.py",
+        "examples/quote.py",
+        "examples/recipes/header_name_case_app.py",
+        "examples/recipes/header_name_case_mw.py",
+        "examples/recipes/msgspec_json_handler.py",
+        "examples/recipes/msgspec_main.py",
+        "examples/recipes/msgspec_media_validation.py",
+        "examples/recipes/msgspec_msgpack_handler.py",
+        "examples/recipes/multipart_mixed_intro.py",
+        "examples/recipes/multipart_mixed_main.py",
+        "examples/recipes/output_csv_stream_asgi.py",
+        "examples/recipes/output_csv_stream_wsgi.py",
+        "examples/recipes/output_csv_text_asgi.py",
+        "examples/recipes/output_csv_text_wsgi.py",
+        "examples/recipes/plain_text_main.py",
+        "examples/recipes/pretty_json_intro.py",
+        "examples/recipes/pretty_json_main.py",
+        "examples/recipes/raw_url_path_asgi.py",
+        "examples/recipes/raw_url_path_wsgi.py",
+        "examples/recipes/request_id_context.py",
+        "examples/recipes/request_id_log.py",
+        "examples/recipes/request_id_middleware.py",
+        "examples/recipes/request_id_structlog.py",
+        "examples/things.py",
+        "examples/things_advanced.py",
+        "examples/things_advanced_asgi.py",
+        "examples/things_asgi.py",
+        "examples/ws_tutorial/tests/__init__.py",
+        "examples/ws_tutorial/tests/conftest.py",
+        "examples/ws_tutorial/tests/test_asgi_http.py",
+        "examples/ws_tutorial/tests/test_asgi_ws.py",
+        "examples/ws_tutorial/ws_tutorial/__init__.py",
+        "examples/ws_tutorial/ws_tutorial/app.py",
+        "examples/ws_tutorial/ws_tutorial/client.py",
+        "examples/ws_tutorial/ws_tutorial/reports_client.py",
+        "falcon/__init__.py",
+        "falcon/_typing.py",
+        "falcon/app.py",
+        "falcon/app_helpers.py",
+        "falcon/asgi/__init__.py",
+        "falcon/asgi/_asgi_helpers.py",
+        "falcon/asgi/_request_helpers.py",
+        "falcon/asgi/app.py",
+        "falcon/asgi/multipart.py",
+        "falcon/asgi/reader.py",
+        "falcon/asgi/request.py",
+        "falcon/asgi/response.py",
+        "falcon/asgi/stream.py",
+        "falcon/asgi/structures.py",
+        "falcon/asgi/ws.py",
+        "falcon/asgi_spec.py",
+        "falcon/bench/__init__.py",
+        "falcon/bench/bench.py",
+        "falcon/bench/create.py",
+        "falcon/bench/dj/__init__.py",
+        "falcon/bench/dj/dj/__init__.py",
+        "falcon/bench/dj/dj/settings.py",
+        "falcon/bench/dj/dj/urls.py",
+        "falcon/bench/dj/dj/wsgi.py",
+        "falcon/bench/dj/hello/__init__.py",
+        "falcon/bench/dj/hello/admin.py",
+        "falcon/bench/dj/hello/apps.py",
+        "falcon/bench/dj/hello/migrations/__init__.py",
+        "falcon/bench/dj/hello/models.py",
+        "falcon/bench/dj/hello/tests.py"
+      ],
+      "p95_seconds": null,
+      "status": "Not Run"
+    }
+  ],
+  "benchmark_status": "Not Run",
+  "secret_scan": {
+    "tool": "gitleaks",
+    "version": "8.24.3",
+    "release_url": "https://github.com/gitleaks/gitleaks/releases/tag/v8.24.3",
+    "release_archive_sha256": "b90f13bb8c90ab72083d9b0c842e39dafb82c0e5c3f872f407366b7a58909013",
+    "configuration": "Built-in default rules; repository ignore files and gitleaks:allow comments not trusted; full redaction.",
+    "initial_findings": 17,
+    "excluded_flagged_files": 12,
+    "final_status": "passed_no_findings_in_retained_files",
+    "limitation": "Automated pattern scan, not proof that every possible real secret is absent. No credentials tested against providers.",
+    "final_findings": 0,
+    "report_path": "data/repositories/phase3-v1/secret-scan-final.json",
+    "report_sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+  },
+  "verification": {
+    "command": "python3 data/repositories/phase3-v1/verify_fixtures.py",
+    "result": "PASS",
+    "report_path": "data/repositories/phase3-v1/verification.json",
+    "report_sha256": "68be3af3f708d1a802428b655d3cdb2019170de8d3dc006c627289ae0de60d09",
+    "checks": [
+      "30 pinned commit objects verified",
+      "10 repositories per role",
+      "21 dev / 9 test; no lineage overlap",
+      "Every retained file matches upstream Git blob and SHA-256 inventory",
+      "Root licenses present and checksum verified",
+      "No exact Python duplicates >=200 bytes across splits",
+      "Two explicit 100-file inputs <=5 MB",
+      "Zero Gitleaks findings after exclusions"
+    ],
+    "product_tests_and_benchmarks": "Not Run"
+  }
+}

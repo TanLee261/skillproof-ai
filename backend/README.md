@@ -2,9 +2,10 @@
 
 Có endpoint metadata `GET /api/v1`, tạo/đọc profile tại
 `POST /api/v1/profiles` và `GET /api/v1/profiles/{profile_id}`, đọc trạng thái
-job tại `GET /api/v1/profiles/{profile_id}/jobs/{job_id}`. Schema nền
-PostgreSQL đã có; endpoint tạo job và worker chưa triển khai. Có health endpoint và
-Compose local, chi tiết tại [local_compose.md](../docs/local_compose.md).
+job theo profile tại `GET /api/v1/profiles/{profile_id}/jobs/{job_id}`. Metadata
+index job được tạo qua `POST /api/v1/knowledge/metadata-index-jobs`, theo dõi tại
+`GET /api/v1/knowledge/jobs/{job_id}` và xử lý bởi worker Compose riêng. Có
+health endpoint và Compose local, chi tiết tại [local_compose.md](../docs/local_compose.md).
 Yêu cầu Python 3.11+; thiết lập này đã kiểm chứng bằng Python 3.13.5 trên
 macOS ARM64. Phiên bản cho toàn bộ stack AI sẽ được kiểm tra khi thêm dependency.
 
@@ -23,8 +24,8 @@ pytest đã được Git bỏ qua. Không dùng môi trường công cụ cũ ch
 httpx2 cho TestClient của Starlette hiện tại. Dependency gián tiếp chưa lock.
 `pytest.ini` giới hạn discovery vào `tests/`, kiểm tra marker/config nghiêm
 ngặt và coi warning là lỗi. Integration test tạo database PostgreSQL tạm để
-kiểm schema, corpus, job service, metadata publication, Profile API và Job API
-đọc trạng thái. Không chứng minh worker hay dependency AI hoạt động.
+kiểm schema, corpus, job service, metadata publication, worker, Profile API
+và job status API. Không chứng minh dependency AI hoạt động.
 
 Có thể chạy từ thư mục `backend/` bằng `.venv/bin/python -m pytest`.
 
@@ -60,9 +61,9 @@ backend/.venv/bin/python -m pytest backend/tests/test_provenance_persistence.py 
 Lần kiểm chứng 2026-12-28: **28 passed** ở nhóm trên; toàn bộ
 `backend/.venv/bin/python -m pytest backend scripts/tests -q --tb=line`
 đạt **132 passed**, không skip. Dữ liệu kiểm thử nằm trong DB tạm và được
-teardown; không nạp taxonomy r4 vào DB ứng dụng. Phạm vi hiện tại là KB pilot
-và metadata index; hybrid index, ingestion private thực tế và worker runner
-thuộc các task tiếp theo.
+teardown; không nạp taxonomy r4 vào DB ứng dụng. Phạm vi hiện tại là KB pilot,
+metadata index và worker cho publication metadata; hybrid index và ingestion
+private thực tế thuộc các task tiếp theo.
 
 ## Chạy API local
 
@@ -78,9 +79,36 @@ chỉ trả khi scope còn active, còn `GET /api/v1/profiles` liệt kê metada
 thiểu của profile active. API input-version cung cấp draft, review mutations,
 confirm và next-draft cho CV/JD. GET job theo profile ID chỉ đọc job thuộc scope
 profile active, trả trạng thái công khai; không trả lease, tham số hoặc result
-thô. Chưa hỗ trợ tạo job qua HTTP; không có worker để xử lý job, nên job chỉ
-được tạo nội bộ trong integration test/service.
+thô. API knowledge tạo metadata-index job theo idempotency key; request cần
+`corpus_version_id`, `purpose`, `builder_version` và giá trị hiện tại của
+`expected_active_index_id` (null nếu chưa có active index). Cùng key/request trả
+lại cùng job; key dùng lại với payload khác trả 409. `202` gồm `job_id`,
+`index_version_id`, `status_url`; status endpoint chỉ đọc metadata job trong
+knowledge scope active và chỉ đưa `result_index_version_id` đã allowlist ra
+ngoài. Client polling khi trạng thái chưa terminal, tôn trọng `Retry-After: 1`,
+rồi dừng ở `succeeded`, `failed`, `partial` hoặc `cancelled`.
+
+Compose chạy worker riêng từ cùng backend image, không mở port. Để chạy một job
+và thoát (smoke/test), dùng `python -m app.worker --once`; mặc định module chạy
+liên tục, recover lease hết hạn và claim metadata-index job. CV/JD draft API
+vẫn chạy đồng bộ và không enqueue job.
 UUID không phải cơ chế xác thực; chỉ sử dụng API local/localhost.
+
+## GitHub public metadata (Phase 3)
+
+`app.github_public.resolve_public_repository("owner/repo", ref=None)` đọc
+metadata qua GitHub REST API và trả URL canonical, nhánh mặc định, **full commit
+SHA** cho ref được chọn (mặc định nhánh mặc định). Bước này không tải code,
+không ghi DB, không mở HTTP route và không hỗ trợ private repo/token. Việc
+đọc/copy code và kiểm quyền sử dụng trước ingest thuộc các bước Phase 3 sau;
+consumer phải dùng SHA đã pin, không đọc lại HEAD của nhánh.
+
+Input chỉ nhận `owner/repo` và ref hợp lệ; request dùng GitHub HTTPS cố định,
+timeout, giới hạn response và chặn redirect. `GitHubLookupError` có `code`
+an toàn và `retryable` để caller xử lý lỗi/giới hạn API; không trả raw upstream
+response. Test dùng transport giả, không gọi GitHub thật:
+`PYTHONPATH=backend backend/.venv/bin/python -m pytest backend/tests/test_github_public.py -q`.
+
 `/health/live` không cần DB; `/health/ready` kiểm PostgreSQL/extension vector
 và trả 503 nếu thiếu cấu hình hoặc DB không sẵn sàng. Chạy standalone cần tự
 export `POSTGRES_HOST/PORT/DB/USER/PASSWORD`; không tự load `.env`.

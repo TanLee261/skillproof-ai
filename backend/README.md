@@ -74,13 +74,16 @@ backend/.venv/bin/python -m uvicorn app.main:app --app-dir backend --host 127.0.
 
 API: `http://127.0.0.1:8000/api/v1`; OpenAPI UI: `http://127.0.0.1:8000/docs`.
 Profile API tạo scope riêng tư và profile cùng transaction; GET theo profile ID
-chỉ trả khi scope còn active. GET job theo profile ID chỉ đọc job thuộc scope
+chỉ trả khi scope còn active, còn `GET /api/v1/profiles` liệt kê metadata tối
+thiểu của profile active. API input-version cung cấp draft, review mutations,
+confirm và next-draft cho CV/JD. GET job theo profile ID chỉ đọc job thuộc scope
 profile active, trả trạng thái công khai; không trả lease, tham số hoặc result
-thô. Chưa hỗ trợ liệt kê profile hoặc tạo job qua HTTP; không có worker để xử lý
-job, nên job chỉ được tạo nội bộ trong integration test/service.
+thô. Chưa hỗ trợ tạo job qua HTTP; không có worker để xử lý job, nên job chỉ
+được tạo nội bộ trong integration test/service.
 UUID không phải cơ chế xác thực; chỉ sử dụng API local/localhost.
 `/health/live` không cần DB; `/health/ready` kiểm PostgreSQL/extension vector
 và trả 503 nếu thiếu cấu hình hoặc DB không sẵn sàng. Chạy standalone cần tự
 export `POSTGRES_HOST/PORT/DB/USER/PASSWORD`; không tự load `.env`.
-Chưa bật CORS vì frontend chưa gọi API. Chưa tự đọc `.env`; truyền host/port
-qua CLI. Dừng server bằng Ctrl+C. Không dùng chế độ này như production setup.
+Chưa bật CORS; frontend dùng same-origin/proxy local. Chưa tự đọc `.env`; truyền
+host/port qua CLI. Dừng server bằng Ctrl+C. Không dùng chế độ này như production
+setup.

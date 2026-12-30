@@ -39,6 +39,10 @@ def test_create_profile_route_is_registered():
     assert "post" in app.openapi()["paths"].get("/api/v1/profiles", {}), "profile route missing"
 
 
+def test_profile_list_route_is_registered_in_openapi():
+    assert "get" in app.openapi()["paths"].get("/api/v1/profiles", {}), "profile list route missing"
+
+
 def test_create_profile_atomically_generates_private_scope_and_allows_same_name(migrated):
     before = _scope_count(migrated)
     with _client(migrated) as client:
@@ -159,7 +163,14 @@ def test_missing_database_config_returns_safe_503_without_creating_engine(monkey
     assert response.json() == {"detail": "Database unavailable"}
 
 
-def test_profile_list_and_job_creation_remain_unimplemented(migrated):
+def test_profile_list_returns_active_minimal_rows_and_job_creation_remains_unimplemented(migrated):
     with _client(migrated) as client:
-        assert client.get("/api/v1/profiles").status_code == 404
+        created = client.post("/api/v1/profiles", json={"display_name": "List me"})
+        listed = client.get("/api/v1/profiles")
+        assert listed.status_code == 200
+        assert {
+            "id": created.json()["id"],
+            "display_name": "List me",
+            "created_at": created.json()["created_at"],
+        } in listed.json()
         assert client.post("/api/v1/profiles/00000000-0000-0000-0000-000000000000/jobs").status_code == 404

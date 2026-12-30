@@ -29,3 +29,13 @@ def get_active_profile(session: Session, profile_id: UUID) -> Profile | None:
         sa.select(Profile).join(Scope, Scope.id == Profile.scope_id)
         .where(Profile.id == profile_id, Scope.kind == "profile", Scope.state == "active")
     )
+
+
+def list_active_profiles(session: Session) -> list[Profile]:
+    """Return local profiles whose profile scopes are still active."""
+    return list(session.scalars(
+        sa.select(Profile)
+        .join(Scope, Scope.id == Profile.scope_id)
+        .where(Scope.kind == "profile", Scope.state == "active")
+        .order_by(Profile.created_at, Profile.id)
+    ).all())

@@ -27,7 +27,8 @@ Yêu cầu, ngưỡng nghiệm thu, bảng truy vết và quyết định còn m
 
 - Phase 0: các task nền tảng trong checklist đã được đánh dấu hoàn thành; có frontend/backend scaffold, Docker Compose, pilot và kết quả smoke BGE-M3. Đây chưa phải MVP tích hợp.
 - Phase 1: đã có migration/schema nền, Profile API, Job status API, pilot Knowledge Base và tập taxonomy dẫn xuất r3. Worker runner, API khởi tạo job `202`, tích hợp retry/index version và chuẩn hóa liên nguồn vẫn đang mở theo checklist.
-- Phase 2–11: chưa có feature hoàn chỉnh được đánh dấu hoàn thành.
+- Phase 2: luồng nhập và review CV/JD qua S02/S03 đã kết nối API; kiểm thử lifecycle trên PostgreSQL tạm. Đánh giá extraction trên dev set vẫn đang mở.
+- Phase 3–11: chưa có feature hoàn chỉnh được đánh dấu hoàn thành.
 - Taxonomy hiện ghi 387 ID ESCO, 19 ID O*NET và 11 ID SkillProof AI; số kỹ năng canonical liên nguồn chưa xác định. CV/JD, repo và tài nguyên học quy mô mục tiêu chưa được thu thập.
 - Có kiểm thử backend và smoke test nền đã ghi trong tài liệu liên quan. Benchmark chất lượng RAG, usability và release gate: Not Run.
 - Quy trình hiện hành: phân loại SIMPLE/MEDIUM/COMPLEX theo [AGENTS.md](../AGENTS.md), dùng Superpowers có chọn lọc; không dùng Spec Kit hoặc bắt buộc Spec/Plan cho mọi task.
@@ -134,8 +135,8 @@ Tuần dự kiến: Week 03. Phụ thuộc: Phase 1.
   - Chuẩn bị mẫu số coverage riêng cho từng nhóm.
 - [x] Cho sửa draft và confirm thành snapshot
   - Người dùng kiểm tra extraction; snapshot confirmed không sửa trực tiếp.
-- [ ] Kết nối UI S02 CV Setup và S03 JD Setup
-  - Cho phép nhập, sửa, xác nhận và nhìn thấy lỗi/empty/loading.
+- [x] ~~Kết nối UI S02 CV Setup và S03 JD Setup~~
+  - S02 nhận CV text/PDF; S03 nhận JD text và lưu URL provenance tùy chọn mà không fetch. Hai màn hỗ trợ review/edit/add/delete/confirm và retry trên source đã lưu; lifecycle/API được kiểm thử trên PostgreSQL tạm. Kiểm thử tương tác UI trong browser chưa có DOM runner; extraction dev-set evaluation vẫn là task riêng bên dưới.
 - [ ] Kiểm thử input lifecycle và đo extraction trên dev set
   - Phát hiện lỗi nhập liệu, confirm và normalization trước benchmark cuối.
 

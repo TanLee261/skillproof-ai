@@ -4,6 +4,7 @@ from pydantic import BaseModel
 from sqlalchemy.exc import SQLAlchemyError
 
 from app.api_jobs import router as jobs_router
+from app.api_input_versions import router as input_versions_router
 from app.api_document_inputs import router as document_inputs_router
 from app.api_document_inputs import DocumentInputBodyLimitMiddleware
 from app.api_profiles import router as profiles_router
@@ -14,6 +15,7 @@ app.include_router(health_router)
 app.include_router(profiles_router)
 app.include_router(jobs_router)
 app.include_router(document_inputs_router)
+app.include_router(input_versions_router)
 app.add_middleware(DocumentInputBodyLimitMiddleware)
 
 

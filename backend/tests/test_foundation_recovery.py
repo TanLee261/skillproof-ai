@@ -111,22 +111,31 @@ def _restore(engine, path: Path) -> None:
 
 def _publish(engine, corpus_id):
     with Session(engine) as session:
+        scope_id = session.scalar(sa.select(CorpusVersion.scope_id).where(
+            CorpusVersion.id == corpus_id,
+        ))
+        expected = session.scalar(sa.select(IndexVersion.id).where(
+            IndexVersion.scope_id == scope_id,
+            IndexVersion.purpose == "skill_normalization",
+            IndexVersion.state == "active",
+        ))
         index_id = stage_metadata(session, corpus_id, "skill_normalization", "pilot-tests-v1")
         validate_metadata(session, index_id)
         index = session.get(IndexVersion, index_id)
         job_id = enqueue(session, index.scope_id, "metadata_index", f"build:{index_id}",
-                         metadata_request_fingerprint(index))
+                         metadata_request_fingerprint(index, expected))
         job = session.get(Job, job_id)
         job.target_index_id = index_id
         job.corpus_version_id = corpus_id
+        job.parameters = {
+            "expected_active_index_id": str(expected) if expected else None,
+        }
         session.commit()
     with Session(engine) as session:
         claimed = claim(session)
         assert claimed and claimed[0] == job_id
         session.commit()
     with Session(engine) as session:
-        expected = session.scalar(sa.select(IndexVersion.id).where(
-            IndexVersion.purpose == "skill_normalization", IndexVersion.state == "active"))
         publish_metadata(session, index_id, expected, job_id, claimed[1])
         session.commit()
     return index_id, job_id

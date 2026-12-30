@@ -41,6 +41,24 @@ def get_profile_job(session: Session, profile_id: UUID, job_id: UUID) -> Job | N
     )
 
 
+def get_knowledge_job(session: Session, job_id: UUID) -> Job | None:
+    """Read only a metadata job belonging to the active knowledge scope."""
+    return session.scalar(
+        sa.select(Job).options(load_only(
+            Job.id, Job.kind, Job.state, Job.progress_percent,
+            Job.attempt_count, Job.max_attempts, Job.created_at, Job.updated_at,
+            Job.started_at, Job.finished_at, Job.error_code, Job.error_message_safe,
+            Job.result_ref,
+        )).join(Scope, Scope.id == Job.scope_id)
+        .where(
+            Job.id == job_id,
+            Job.kind == "metadata_index",
+            Scope.kind == "knowledge",
+            Scope.state == "active",
+        )
+    )
+
+
 def _clock(session: Session) -> datetime:
     """Read wall time after obtaining locks; transaction start time can be stale."""
     return session.scalar(sa.select(sa.func.clock_timestamp()))
@@ -96,9 +114,11 @@ def enqueue(session: Session, scope_id: UUID, kind: str, key: str, fingerprint: 
     return winner.id
 
 
-def claim(session: Session) -> tuple[UUID, UUID] | None:
+def claim(session: Session, kinds: set[str] | None = None) -> tuple[UUID, UUID] | None:
     """Claim one eligible job using only a job row lock (no scope lock)."""
-    job = session.scalar(
+    if kinds is not None and not kinds:
+        return None
+    query = (
         sa.select(Job).join(Scope, Scope.id == Job.scope_id)
         .where(Job.state == "queued",
                Job.attempt_count < Job.max_attempts,
@@ -109,6 +129,9 @@ def claim(session: Session) -> tuple[UUID, UUID] | None:
         .limit(1).with_for_update(of=Job, skip_locked=True)
         .execution_options(populate_existing=True)
     )
+    if kinds is not None:
+        query = query.where(Job.kind.in_(kinds))
+    job = session.scalar(query)
     if job is None:
         return None
     now = _clock(session)
@@ -126,6 +149,30 @@ def claim(session: Session) -> tuple[UUID, UUID] | None:
     job.updated_at = now
     session.flush()
     return job.id, token
+
+
+def fail_active_attempt(
+    session: Session,
+    job_id: UUID,
+    token: UUID,
+    error_code: str,
+    safe_message: str,
+) -> bool:
+    """Mark a still-live attempt failed without allowing stale workers to write."""
+    try:
+        job = lock_active_attempt(session, job_id, token)
+    except ValueError:
+        return False
+    now = _clock(session)
+    job.state = "failed"
+    job.error_code = error_code
+    job.error_message_safe = safe_message
+    job.finished_at = now
+    job.lease_token = None
+    job.lease_expires_at = None
+    job.updated_at = now
+    session.flush()
+    return True
 
 
 def heartbeat(session: Session, job_id: UUID, token: UUID) -> bool:
@@ -148,15 +195,22 @@ def heartbeat(session: Session, job_id: UUID, token: UUID) -> bool:
     return True
 
 
-def recover_expired(session: Session) -> int:
+def recover_expired(session: Session, kinds: set[str] | None = None) -> int:
     """Requeue expired jobs with capped backoff, or mark exhausted jobs failed.
 
     Process at most RECOVERY_BATCH per call; caller commits before the next
     batch. SKIP LOCKED lets a concurrent heartbeat/reaper win independently.
     """
+    if kinds is not None and not kinds:
+        return 0
+    query = sa.select(Job).where(
+        Job.state == "running",
+        Job.lease_expires_at <= sa.func.clock_timestamp(),
+    )
+    if kinds is not None:
+        query = query.where(Job.kind.in_(kinds))
     jobs = session.scalars(
-        sa.select(Job).where(Job.state == "running",
-                             Job.lease_expires_at <= sa.func.clock_timestamp())
+        query
         .order_by(Job.lease_expires_at, Job.id)
         .limit(RECOVERY_BATCH).with_for_update(skip_locked=True)
         .execution_options(populate_existing=True)

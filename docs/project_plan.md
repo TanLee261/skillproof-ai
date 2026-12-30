@@ -161,7 +161,7 @@ Tuần dự kiến: Week 04. Phụ thuộc: Phase 1; dùng hồ sơ Phase 2 cho 
   - Pin snapshot tại commit cụ thể; chốt quyền truy cập repo trước khi thu thập.
 - [x] Phân tích Python AST, dependency và cấu hình
   - Thu dữ kiện phục vụ E2/E3; không thực thi code repository.
-- [ ] Chunk theo function/class và lưu file/line/commit locator
+- [x] Chunk theo function/class và lưu file/line/commit locator
   - Cho phép kiểm tra lại bằng chứng code.
 - [ ] Lưu repository snapshot và dữ liệu cho private index
   - Phase này hoàn thiện chunk/locator/scope; embedding và hybrid index tích hợp đầy đủ tại Phase 4.

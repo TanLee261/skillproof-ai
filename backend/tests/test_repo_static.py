@@ -58,6 +58,7 @@ def test_tampered_file_is_not_scanned(tmp_path):
     assert result.scanned_paths == ()
     assert result.source_state == "incomplete"
     assert result.issues[0].code == "file_mismatch"
+    assert result.chunks == ()
 
 
 def test_inventory_entries_excluded_from_selected_snapshot_are_not_opened(tmp_path):
@@ -107,6 +108,7 @@ def test_excluded_secret_flagged_file_is_not_read_even_if_it_has_a_hash(tmp_path
     result = scan_pinned_repo(repo, project_root=tmp_path)
     assert result.scanned_paths == ()
     assert result.facts == ()
+    assert result.chunks == ()
 
 
 @pytest.mark.parametrize("path", ["../outside.py", "/outside.py", "module/../../outside.py"])
@@ -131,6 +133,7 @@ def test_symlink_is_not_followed_even_when_hash_matches(tmp_path):
     assert result.source_state == "incomplete"
     assert result.facts == ()
     assert result.issues[0].code == "unsafe_file"
+    assert result.chunks == ()
 
 
 @pytest.mark.parametrize("key", ["snapshot_path", "inventory_path"])
@@ -148,6 +151,7 @@ def test_oversized_file_does_not_appear_complete(tmp_path):
     assert result.source_state == "incomplete"
     assert result.scanned_paths == ()
     assert result.issues[0].code == "file_too_large"
+    assert result.chunks == ()
 
 
 def test_yaml_selected_but_unsupported_is_not_claimed_complete(tmp_path):
@@ -185,6 +189,18 @@ def test_python_error_preserves_other_verified_facts_and_is_incomplete(tmp_path)
     assert result.source_state == "incomplete"
     assert result.issues == (type(result.issues[0])("bad.py", "invalid_python"),)
     assert result.scanned_paths == ("bad.py", "good.py")
+    assert [(chunk.name, chunk.path) for chunk in result.chunks] == [
+        ("valid", "good.py"),
+    ]
+
+
+def test_config_only_fixture_does_not_produce_code_chunks(tmp_path):
+    repo = fixture(tmp_path, {
+        "pyproject.toml": b'[project]\ndependencies = ["sqlalchemy"]\n',
+    })
+    result = scan_pinned_repo(repo, project_root=tmp_path)
+    assert result.source_state == "complete"
+    assert result.chunks == ()
 
 
 def test_pinned_dev_fixture_resolves_config_dependency_at_real_line():
@@ -217,3 +233,13 @@ def test_pinned_micrograd_fixture_ast_definition_has_reviewable_locator():
         )
         for f in result.facts
     )
+    backward = next(c for c in result.chunks if c.name == "Value.backward")
+    assert (backward.kind, backward.path, backward.line_start, backward.line_end) == (
+        "function", "micrograd/engine.py", 54, 70,
+    )
+    assert backward.commit_sha == "7bc720e951fe422b8f8814aa5aa1b64121d26b4c"
+    source = (
+        project / repo["snapshot_path"] / "micrograd/engine.py"
+    ).read_text()
+    assert backward.text == "".join(source.splitlines(keepends=True)[53:70])
+    assert backward.text.startswith("    def backward(self):")

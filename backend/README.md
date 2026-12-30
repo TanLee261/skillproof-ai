@@ -121,13 +121,21 @@ cho biết giới hạn phạm vi nguồn đã đọc. Không trả giá trị c
 dependency. `complete` chỉ có nghĩa đã đọc đủ **snapshot được chọn**, không
 phải toàn bộ repository upstream.
 
+`ScanResult.chunks` chứa chunk function/class Python từ chính bytes đã kiểm
+checksum: tên scope, text gốc, file, dòng đầu/cuối (1-based, inclusive) và
+commit SHA. Decorator được tính vào locator; class/method lồng nhau có thể
+trùng đoạn text. File không hợp lệ hoặc bị loại không có chunk. **Đây là code
+thô local, có thể chứa secret: không đưa vào log/index/cloud trước khi hoàn
+thành bước lọc secret riêng.** Chưa ghi chunk xuống DB hoặc làm retrieval.
+
 Parser hỗ trợ Python, TOML, CFG/INI và `requirements*.txt`. YAML, Dockerfile và dòng
 dependency URL/editable/include chưa hỗ trợ được ghi issue `incomplete`;
 file sai checksum, không đọc được hoặc sai cú pháp cũng không được diễn giải
 thành “không có bằng chứng”. Đây chỉ là service local, chưa có route, job,
-chunk/index, tải repository mới, xử lý secret cho index hoặc gán E2/E3.
+index, tải repository mới, xử lý secret cho index hoặc gán E2/E3.
 Chạy test: `PYTHONPATH=backend backend/.venv/bin/python -m pytest
-backend/tests/test_repo_static.py backend/tests/test_repo_static_parsers.py -q`.
+backend/tests/test_repo_static.py backend/tests/test_repo_static_chunks.py
+backend/tests/test_repo_static_parsers.py -q`.
 
 `/health/live` không cần DB; `/health/ready` kiểm PostgreSQL/extension vector
 và trả 503 nếu thiếu cấu hình hoặc DB không sẵn sàng. Chạy standalone cần tự

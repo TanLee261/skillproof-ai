@@ -7,9 +7,10 @@ import re
 import stat
 from typing import Mapping
 
+from .repo_static_chunks import extract_python_chunks
 from .repo_static_config import parse_declarations
 from .repo_static_python import parse_python
-from .repo_static_types import Fact, RepoScanError, ScanIssue, ScanResult
+from .repo_static_types import CodeChunk, Fact, RepoScanError, ScanIssue, ScanResult
 
 _SHA256 = re.compile(r"[0-9a-f]{64}\Z")
 _SHA = re.compile(r"[0-9a-fA-F]{40}\Z")
@@ -126,6 +127,7 @@ def scan_pinned_repo(
             raise RepoScanError("invalid_inventory")
 
     facts: list[Fact] = []
+    chunks: list[CodeChunk] = []
     issues: list[ScanIssue] = []
     scanned: list[str] = []
     for path in sorted(entries):
@@ -156,6 +158,8 @@ def scan_pinned_repo(
             found, problems = parse_python(path, content, commit.lower())
             facts.extend(found)
             issues.extend(problems)
+            if not problems:
+                chunks.extend(extract_python_chunks(path, content, commit.lower()))
         else:
             found, problems = parse_declarations(path, content, commit.lower())
             facts.extend(found)
@@ -167,4 +171,5 @@ def scan_pinned_repo(
         issues=tuple(issues),
         scanned_paths=tuple(scanned),
         source_state="incomplete" if issues else "complete",
+        chunks=tuple(chunks),
     )

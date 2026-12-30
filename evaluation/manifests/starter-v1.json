@@ -1,0 +1,29 @@
+{
+  "manifest_version": 1,
+  "rubric_version": "starter-v1",
+  "status": "draft",
+  "created_on": "2026-12-28",
+  "cases_path": "evaluation/fixtures/starter-cases.jsonl",
+  "rubric_path": "evaluation/rubric.md",
+  "protocol_path": "evaluation/protocol.md",
+  "data_kind": "project_authored_synthetic",
+  "test_purpose": "illustrative_not_hidden_holdout",
+  "benchmark_status": "Not Run",
+  "gold_status": "human_reviewed_examples_not_acceptance_gold",
+  "review_record": "evaluation/reviews/starter-v1-owner-approval.json",
+  "reviewed_case_count": 18,
+  "frozen_at": null,
+  "frozen_checksums": null,
+  "splits": {
+    "dev": ["ext-01", "ext-02", "ret-01", "ret-02", "ev-01", "ev-02", "cit-01", "cit-02", "road-01", "road-02", "abs-01", "abs-02"],
+    "test": ["ext-03", "ret-03", "ev-03", "cit-03", "road-03", "abs-03"]
+  },
+  "split_policy": "Keep connected components of shared profile IDs OR repo lineage IDs in one split, including forks/revisions/copies.",
+  "counts": {"cases": 18, "dev": 12, "test": 6, "per_task": 3},
+  "limits": [
+    "All 18 AI-authored cases were reviewed and approved by the project owner; effective review status is in the checksum-bound review record. Inline annotations preserve drafting history.",
+    "The public illustrative test split is not an acceptance holdout.",
+    "Fixture skill names, resources, durations and prerequisite edges do not modify the production taxonomy.",
+    "D5 feature policies and D6 benchmark protocol remain open."
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "_instructions": {
+    "purpose": "Template only; replace placeholders and remove _instructions before adding a case.",
+    "tasks": ["extraction", "retrieval", "evidence", "citation", "roadmap", "abstention"],
+    "expected_by_task": {
+      "extraction": "mentions: [{text,start,end,polarity,normalization,skill_label,source_refs,rationale}]",
+      "retrieval": "judgments: [{candidate_id,relevance,source_refs,rationale}], relevant_ids, answerability",
+      "evidence": "skills: [{skill_label,level,source_state,source_refs,rationale}]",
+      "citation": "citations: [{claim_id,support,locator_valid,scope_valid,revision_valid,acceptable,source_refs,rationale}]",
+      "roadmap": "feasibility, schedule_valid, violations, unscheduled, required_response, source_refs, rationale",
+      "abstention": "decision, reason_code, allowed_claims, source_refs, rationale"
+    },
+    "locator": "JSON Pointer relative to this case's input; source_refs resolve to provenance.source_id.",
+    "review": "Actual human reviewer only after review; keep null initially. Record decisions and timestamps in review_history."
+  },
+  "case_id": "<unique-case-id>",
+  "task": "<one-task>",
+  "rubric_version": "starter-v1",
+  "profile_ids": [],
+  "repo_lineage_ids": [],
+  "input": {},
+  "expected": null,
+  "provenance": [
+    {
+      "source_id": "<source-id>",
+      "revision": "<immutable-source-revision>",
+      "locator": "<json-pointer>",
+      "origin": "<synthetic-or-authorized-origin>",
+      "rights": "<permission-or-synthetic-authorship>"
+    }
+  ],
+  "annotation": {
+    "author": "<actual-author>",
+    "reviewer": null,
+    "status": "template",
+    "rationale": "<why-these-labels>",
+    "review_history": []
+  }
+}

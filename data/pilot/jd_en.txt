@@ -1,0 +1,11 @@
+SYNTHETIC JOB DESCRIPTION — LOCAL TEST INPUT ONLY
+
+Role: Python Backend Developer.
+Mandatory requirements:
+- Build HTTP APIs with Python and FastAPI.
+- Write SQL queries and work with PostgreSQL.
+
+Preferred requirements:
+- Explain API error handling and write automated tests.
+
+This is an invented role, not a copied vacancy or an actual hiring offer.

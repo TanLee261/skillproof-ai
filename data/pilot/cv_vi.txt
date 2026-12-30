@@ -1,0 +1,10 @@
+HỒ SƠ GIẢ LẬP — CHỈ DÙNG KIỂM THỬ LOCAL
+
+Định hướng: lập trình viên backend Python.
+Kỹ năng tự khai: Python, FastAPI và SQL.
+Dự án mô phỏng: xây API quản lý công việc nhỏ bằng FastAPI; viết truy vấn
+SQL để lọc công việc theo trạng thái.
+Chưa tự khai kinh nghiệm triển khai PostgreSQL.
+
+Không có tên, email, số điện thoại, nhà tuyển dụng hoặc lịch sử việc làm thật.
+Nội dung này là tự khai giả lập, không chứng minh năng lực hay tác giả code.

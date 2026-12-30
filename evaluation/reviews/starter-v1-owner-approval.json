@@ -1,0 +1,46 @@
+{
+  "review_version": 1,
+  "review_id": "starter-v1-owner-approval-2026-12-28",
+  "recorded_on": "2026-12-28",
+  "reviewer": "project_owner",
+  "review_mode": "owner_review",
+  "decision": "approved",
+  "scope": "All 18 cases and their expected labels, starter-v1 rubric, and the clarified unscheduled definition.",
+  "evidence": {
+    "channel": "project conversation",
+    "review_completion_statement": "tôi đã rà soát xong",
+    "approval_statement": "tôi duyệt hết",
+    "approval_context": "Assistant asked whether all rubric and labels of 18 cases were approved, and proposed unscheduled as modules blocked or deferred in a valid schedule rather than only absent from the supplied schedule.",
+    "rationale": "Project owner confirmed completion of review and approved the complete requested scope without label changes."
+  },
+  "artifacts": {
+    "cases": {
+      "path": "evaluation/fixtures/starter-cases.jsonl",
+      "sha256": "c9875f6838e85470541f89fdd341d421208bc888dbca6948ce1b2e5bbaad5f1b"
+    },
+    "rubric": {
+      "path": "evaluation/rubric.md",
+      "sha256": "783d09a5580db2e85255b305bf72f988447dc5b1277626baf82c0ebf6873062a"
+    }
+  },
+  "approved_case_ids": [
+    "ext-01", "ext-02", "ext-03",
+    "ret-01", "ret-02", "ret-03",
+    "ev-01", "ev-02", "ev-03",
+    "cit-01", "cit-02", "cit-03",
+    "road-01", "road-02", "road-03",
+    "abs-01", "abs-02", "abs-03"
+  ],
+  "effective_annotation": {
+    "author": "ai_assistant",
+    "reviewer": "project_owner",
+    "status": "reviewed",
+    "reviewed_on": "2026-12-28"
+  },
+  "application_rule": "Apply only when both artifact SHA-256 values match and the case_id is listed; otherwise retain original annotation status and require a new review. Original inline annotation remains drafting history.",
+  "limits": [
+    "Approval records the owner's explicit confirmation; no additional reviewers or per-case review comments are inferred.",
+    "Approved synthetic examples are not a frozen or hidden acceptance gold set.",
+    "Benchmark remains Not Run; D5/D6 remain open."
+  ]
+}

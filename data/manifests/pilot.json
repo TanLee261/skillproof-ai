@@ -1,0 +1,69 @@
+{
+  "manifest_version": 1,
+  "corpus_version": "synthetic-pilot-v1",
+  "created_on": "2026-12-26",
+  "scope": "local-synthetic-pilot",
+  "origin": "assistant_generated_for_this_project_at_owner_request",
+  "third_party_content_copied": false,
+  "contains_real_personal_data": false,
+  "rights": {
+    "license": "project_license_pending",
+    "allowed_uses": ["local_development", "local_tests"],
+    "basis": "Original synthetic examples created for the requested pilot task; no third-party CV, vacancy or code copied.",
+    "redistribution": "requires_project_owner_decision",
+    "external_pages": "URLs and original descriptive labels only. No page content downloaded; no mirroring/training/scraping rights asserted."
+  },
+  "artifacts": [
+    {
+      "id": "pilot-case-1",
+      "path": "data/pilot/case.json",
+      "kind": "synthetic_case_metadata",
+      "sha256": "d05438989aa318a7b2447e14fded0b8a0812ba84c8d19fd1c461ffa1dacd5189",
+      "source": "project_generated"
+    },
+    {
+      "id": "pilot-cv-vi-1",
+      "path": "data/pilot/cv_vi.txt",
+      "kind": "synthetic_cv_text",
+      "sha256": "b6b9ff3ea201ab526bb5d0cf4b01cf1c3d8819a4f7b8307e0aa9609c0f240454",
+      "source": "project_generated"
+    },
+    {
+      "id": "pilot-jd-en-1",
+      "path": "data/pilot/jd_en.txt",
+      "kind": "synthetic_jd_text",
+      "sha256": "864792894a7e64e67ddcfffd6cf98298e29817f48ec273362b3b698316d6baa0",
+      "source": "project_generated"
+    },
+    {
+      "id": "pilot-knowledge-1",
+      "path": "data/pilot/knowledge.json",
+      "kind": "synthetic_skills_relations_and_link_metadata",
+      "sha256": "e438d7be4b5d9794b6f68f37c7ab53007355999e9e18f492e76b31e60b0a1097",
+      "source": "project_generated_with_official_link_metadata"
+    },
+    {
+      "id": "pilot-code-1",
+      "path": "data/pilot/repository_snippet.py.txt",
+      "kind": "synthetic_static_code_text",
+      "sha256": "f54558f5bc00620c1d58abc38bbc18af402551b7891c1e4f08ebc2086bc1e332",
+      "source": "project_generated",
+      "execute_allowed": false,
+      "commit_sha": null
+    }
+  ],
+  "external_links": [
+    {
+      "resource_id": "python-official-link",
+      "url": "https://docs.python.org/3/tutorial/",
+      "usage": "link_metadata_only",
+      "page_content_license_review": "not_performed_no_page_content_ingested"
+    },
+    {
+      "resource_id": "fastapi-official-link",
+      "url": "https://fastapi.tiangolo.com/tutorial/",
+      "usage": "link_metadata_only",
+      "page_content_license_review": "not_performed_no_page_content_ingested"
+    }
+  ]
+}

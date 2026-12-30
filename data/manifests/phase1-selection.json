@@ -1,0 +1,93 @@
+{
+  "selection_version": 1,
+  "group_definition": "Each pinned ESCO occupation is one project-curated role group, NOT an official ISCO group or an O*NET-SOC crosswalk.",
+  "selection_rule": "Select released ESCO occupations relevant to AI/LLM engineering, backend or data engineering. Include all skills directly linked as essential or optional; keep each distinct source URI. Supplement with O*NET essential skills and the listed technical transferable Element IDs linked to the selected SOC occupations; exclude occupation rating rows flagged Not Relevant=Y or Recommend Suppress=Y. Do not merge identities across sources.",
+  "groups": [
+    {
+      "occupation_uri": "http://data.europa.eu/esco/occupation/35553663-deab-4d9a-bf22-15c1625d28e8",
+      "label": "artificial intelligence engineer",
+      "role": "AI/LLM"
+    },
+    {
+      "occupation_uri": "http://data.europa.eu/esco/occupation/258e46f9-0075-4a2e-adae-1ff0477e0f30",
+      "label": "data scientist",
+      "role": "AI/LLM"
+    },
+    {
+      "occupation_uri": "http://data.europa.eu/esco/occupation/349ee6f6-c295-4c38-9b98-48765b55280e",
+      "label": "cloud engineer",
+      "role": "Backend"
+    },
+    {
+      "occupation_uri": "http://data.europa.eu/esco/occupation/cc867bee-ab5c-427f-9244-f7a204d9574b",
+      "label": "cloud DevOps engineer",
+      "role": "Backend"
+    },
+    {
+      "occupation_uri": "http://data.europa.eu/esco/occupation/d0aa0792-4345-474b-9365-686cf4869d2e",
+      "label": "software architect",
+      "role": "Backend"
+    },
+    {
+      "occupation_uri": "http://data.europa.eu/esco/occupation/f2b15a0e-e65a-438a-affb-29b9d50b77d1",
+      "label": "software developer",
+      "role": "Backend"
+    },
+    {
+      "occupation_uri": "http://data.europa.eu/esco/occupation/c40a2919-48a9-40ea-b506-1f34f693496d",
+      "label": "web developer",
+      "role": "Backend"
+    },
+    {
+      "occupation_uri": "http://data.europa.eu/esco/occupation/2079755f-d809-49e6-8037-4de6180e54c0",
+      "label": "data engineer",
+      "role": "Data"
+    },
+    {
+      "occupation_uri": "http://data.europa.eu/esco/occupation/d3edb8f8-3a06-47a0-8fb9-9b212c006aa2",
+      "label": "data analyst",
+      "role": "Data"
+    },
+    {
+      "occupation_uri": "http://data.europa.eu/esco/occupation/b11e1742-5e28-4270-b081-b0193d85ee7d",
+      "label": "database developer",
+      "role": "Data"
+    },
+    {
+      "occupation_uri": "http://data.europa.eu/esco/occupation/8c57af09-719c-42b3-be40-6ed4946236cc",
+      "label": "database administrator",
+      "role": "Data"
+    }
+  ],
+  "onet_occupations": ["15-1242.00", "15-1252.00", "15-1254.00", "15-2051.00"],
+  "onet_element_ids": [
+    "2.A.1.a", "2.A.1.b", "2.A.1.c", "2.A.1.d", "2.A.1.e",
+    "2.A.1.f", "2.A.2.a", "2.A.2.b", "2.A.2.c", "2.A.2.d",
+    "2.B.2.i", "2.B.3.a", "2.B.3.b", "2.B.3.e", "2.B.3.k",
+    "2.B.3.m", "2.B.4.e", "2.B.4.g", "2.B.4.h"
+  ],
+  "mapping_candidates": [
+    {
+      "esco_occupation_uri": "http://data.europa.eu/esco/occupation/258e46f9-0075-4a2e-adae-1ff0477e0f30",
+      "onet_occupation_code": "15-2051.00",
+      "basis": "similar_occupation_label"
+    },
+    {
+      "esco_occupation_uri": "http://data.europa.eu/esco/occupation/8c57af09-719c-42b3-be40-6ed4946236cc",
+      "onet_occupation_code": "15-1242.00",
+      "basis": "similar_occupation_label"
+    },
+    {
+      "esco_occupation_uri": "http://data.europa.eu/esco/occupation/c40a2919-48a9-40ea-b506-1f34f693496d",
+      "onet_occupation_code": "15-1254.00",
+      "basis": "similar_occupation_label"
+    },
+    {
+      "esco_occupation_uri": "http://data.europa.eu/esco/occupation/f2b15a0e-e65a-438a-affb-29b9d50b77d1",
+      "onet_occupation_code": "15-1252.00",
+      "basis": "similar_occupation_label"
+    }
+  ],
+  "mapping_policy": "No cross-source equivalence asserted; any suggested ESCO/O*NET mapping requires separate evidence and human review.",
+  "non_goals": ["Vietnamese translation", "database import", "learning resources", "CV/JD", "GitHub repositories"]
+}

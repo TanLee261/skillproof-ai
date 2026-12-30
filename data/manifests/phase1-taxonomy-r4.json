@@ -1,0 +1,47 @@
+{
+  "manifest_version": 1,
+  "derivation_revision": 4,
+  "recorded_on": "2026-12-28",
+  "previous_manifest": "data/manifests/phase1-taxonomy-r3.json",
+  "policy": {
+    "path": "data/manifests/phase1-normalization-policy.json",
+    "sha256": "0872f7b6642f1111b052c4ccd7126d7637fbbf62f806eecb202b45fd1797452e"
+  },
+  "local_output": "data/processed/phase1-taxonomy-r4.json",
+  "output_sha256": "58bc96b14d6c84de8016705b898675eac8eba32108b5849ca892087195152d9a",
+  "output_bytes": 1789569,
+  "generator": "backend/.venv/bin/python -m scripts.normalize_phase1_taxonomy",
+  "generator_path": "scripts/normalize_phase1_taxonomy.py",
+  "generator_sha256": "6465e5efee52b9000116e726a396050a3ac54be9731c9ede57190e687cec01d6",
+  "normalization": {
+    "algorithm": "NFKC-casefold-whitespace-v1",
+    "unicode_version": "15.1.0",
+    "identity_key": ["namespace", "entity_type", "external_id"],
+    "alias_key": ["namespace", "entity_type", "external_id", "language", "normalized"]
+  },
+  "identity_counts": {
+    "esco_skill_uris": 387,
+    "onet_skill_element_ids": 19,
+    "skillproof_ai_skill_ids": 11,
+    "cross_source_canonical_skills": null
+  },
+  "statistics": {
+    "input_skill_records": 417,
+    "distinct_source_identities": 417,
+    "duplicate_skill_records_removed": 0,
+    "label_occurrences": 2032,
+    "distinct_alias_bindings": 2019,
+    "repeated_alias_bindings_collapsed": 13,
+    "lookup_keys": 2001,
+    "ambiguous_lookup_keys": 18,
+    "concept_merges": 0
+  },
+  "report": "docs/phase1-taxonomy-normalization.md",
+  "limits": [
+    "Normalization and duplicate removal are structural, not proof of cross-source semantic equivalence.",
+    "All raw labels and provenance are retained; an ambiguous lookup returns candidates, not an automatic skill selection.",
+    "Existing reviewed r3 skills, occupation decisions and source anomalies are unchanged.",
+    "ESCO missing metadata remains pending upstream. No invented translations, prerequisites or database import.",
+    "The existing r3 roadmap note is historical; this report records the normalized derivative without declaring cross-source canonicalization complete."
+  ]
+}

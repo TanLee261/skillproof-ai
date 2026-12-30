@@ -1,0 +1,223 @@
+{
+  "catalog_version": 1,
+  "namespace": "skillproof-ai",
+  "recorded_on": "2026-12-28",
+  "definition_policy": "Project-authored Vietnamese definitions supported by citations; not official ESCO/O*NET concepts. No separate distribution license selected. No source text mirrored into the corpus.",
+  "approval": {
+    "status": "approved_scope",
+    "actor": "project_owner",
+    "date": "2026-12-27",
+    "evidence": "Tôi đồng ý ưu tiên nhóm 1–11. Hãy rà soát lần cuối để tránh trùng hoặc chồng lấn với kỹ năng hiện có, làm rõ tên và ranh giới từng mục. Sau đó bổ sung các mục phù hợp bằng namespace riêng của SkillProof AI, giữ nguồn và provenance; không tạo ID giả ESCO/O*NET hoặc tự gán prerequisite.",
+    "scope": "Curate and add appropriate proposals 1–11 as local taxonomy definitions only. Final wording is editorial within this approved scope, not a separate owner sign-off on every definition. Proposals 12–16 remain proposed. MVP feature scope unchanged; no database import."
+  },
+  "baseline": {
+    "path": "data/processed/phase1-taxonomy-r2.json",
+    "sha256": "d2ab0b30cd257e9ed02068500405767f7fc20e9e067ed43899db3dab58e2ffa0"
+  },
+  "source_manifest": {
+    "path": "data/manifests/taxonomy-sources.json",
+    "sha256": "6ca130a3fcee2cf469790f998069da7832917d3c8bac4498bef8b4b55bc704ac"
+  },
+  "review_report": {
+    "path": "docs/llm-taxonomy-final-review.md",
+    "sha256": "d6c2a45e7df2866c1a5ac351e8c5b1790d378f480f6488cd8561c1f02487840b"
+  },
+  "source_registry": [
+    {
+      "id": "S0",
+      "title": "SkillProof AI — Quy tắc phát triển",
+      "path": "AGENTS.md",
+      "version": "local artifact pinned by SHA-256",
+      "locator": "Kiến trúc và coding rules: provenance, citation, abstain, privacy, local-first",
+      "accessed_on": "2026-12-28",
+      "response_sha256": "a2e7f5ed5102855d46651642da743a4a9777bc4c24d74b2b29d745a4c42a6269",
+      "supports": "Project-specific constraints, not an international taxonomy or evidence of universal skill equivalence."
+    },
+    {
+      "id": "S1",
+      "title": "Hugging Face Transformers — Text generation",
+      "url": "https://huggingface.co/docs/transformers/v5.27.0/en/llm_tutorial.md",
+      "version": "v5.27.0",
+      "locator": "Default generate; Generation configuration; Common Options; Pitfalls",
+      "accessed_on": "2026-12-27",
+      "response_sha256": "0d2e1f52ff25b6647b506f5b5c8517c1c93f92efff52fdf543b1a41a2634ab91",
+      "supports": "Tokenization, padding, decoding controls, chat template, model loading and quantization. Does not establish Mac compatibility or benchmark results."
+    },
+    {
+      "id": "S2",
+      "title": "Lewis et al. — Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+      "url": "https://arxiv.org/abs/2005.11401v4",
+      "version": "arXiv:2005.11401v4",
+      "locator": "Abstract",
+      "accessed_on": "2026-12-27",
+      "response_sha256": "e2ff2c1af159f48b669a2ad57a32bb022bec6a4c63dbb98171d95b4fe1f8ebee",
+      "supports": "Generation conditioned on retrieved passages. Citation and abstention policy comes from S0, not an asserted implementation guarantee in this paper.",
+      "hash_note": "Hash of retrieved HTML response; paper version pins scholarly content. Citation only; no full-text reuse asserted."
+    },
+    {
+      "id": "S3",
+      "title": "Sentence Transformers — Semantic Search",
+      "url": "https://raw.githubusercontent.com/huggingface/sentence-transformers/aebc76cca69c140b705c85d127f8e719f5ce3450/examples/sentence_transformer/applications/semantic-search/README.md",
+      "version": "commit aebc76cca69c140b705c85d127f8e719f5ce3450",
+      "locator": "Background; Symmetric vs. Asymmetric Semantic Search; Question & Answer Retrieval",
+      "accessed_on": "2026-12-27",
+      "response_sha256": "ae44806144e6b406a5e8aecf67fbb91d286938e3d73b2cd9a568f39e873cb722",
+      "supports": "Query/document vector spaces, passage retrieval and paragraph segmentation. Locator preservation is a project rule from S0."
+    },
+    {
+      "id": "S4",
+      "title": "Es et al. — Ragas: Automated Evaluation of Retrieval Augmented Generation",
+      "url": "https://arxiv.org/abs/2309.15217v2",
+      "version": "arXiv:2309.15217v2",
+      "locator": "Abstract",
+      "accessed_on": "2026-12-27",
+      "response_sha256": "0b23b3a0415f298e7e06eeffbcbb7bf76f7cf517c81bd4e1442b20e9fdbf6201",
+      "supports": "Separate context relevance, faithful use of passages and generation quality. Does not require adopting Ragas or treating model judges as ground truth.",
+      "hash_note": "Hash of retrieved HTML response; version pins scholarly content. Citation only."
+    },
+    {
+      "id": "S5",
+      "title": "OWASP LLM01:2025 Prompt Injection",
+      "url": "https://genai.owasp.org/llmrisk/llm01-prompt-injection/",
+      "version": "LLM01:2025; dynamic page observed 2026-12-27",
+      "locator": "Prevention and Mitigation Strategies",
+      "accessed_on": "2026-12-27",
+      "response_sha256": "4a19c963a274c99341c5a8ef46312e67a8cc9cc2ac7d03d1fb641521e6fe99ea",
+      "supports": "Untrusted content segregation, least privilege, input/output validation and limits of prevention.",
+      "hash_note": "Read-time HTML fingerprint, not an immutable URL or retained mirror. Definitions here are project-authored; only citation metadata is included."
+    },
+    {
+      "id": "S6",
+      "title": "llama.cpp — GBNF Guide",
+      "url": "https://raw.githubusercontent.com/ggml-org/llama.cpp/1014775c8a10e52d2cc3189a13d3b9437fa0213c/grammars/README.md",
+      "version": "commit 1014775c8a10e52d2cc3189a13d3b9437fa0213c",
+      "locator": "JSON Schemas → GBNF; known limitations",
+      "accessed_on": "2026-12-27",
+      "response_sha256": "ba3eb61f75f6a5c51b744d1cf65e7056070c8dda10ac95b51d47a48a10387f22",
+      "supports": "Grammar-constrained output, JSON Schema subset and unsupported constructs; structural validity is not factual validity."
+    },
+    {
+      "id": "S7",
+      "title": "ggml-org/llama.cpp — README",
+      "url": "https://raw.githubusercontent.com/ggml-org/llama.cpp/77fe485d30d9686f0908eca1da1b90b94673a3c7/README.md",
+      "version": "commit 77fe485d30d9686f0908eca1da1b90b94673a3c7",
+      "locator": "Description; Quick start; Documentation",
+      "accessed_on": "2026-12-27",
+      "response_sha256": "be153ae2e59848f7b4c8a61c5756bfb66900a1a397999ea20c4a3a1f815a39ff",
+      "supports": "Local LLM runtime and API server; hardware-specific performance must be measured, not inferred from documentation."
+    }
+  ],
+  "skills": [
+    {
+      "source": "SkillProof AI", "namespace": "skillproof-ai", "entity_type": "skill",
+      "external_id": "urn:skillproof-ai:skill:llm-tokenization-context-budget",
+      "preferred_label": "Chuẩn bị token và ngân sách context cho LLM",
+      "definition": "Chuẩn bị đầu vào bằng tokenizer tương thích model, xử lý special tokens, padding và truncation; phân bổ ngân sách context cho chỉ dẫn, bằng chứng và đầu ra mà không vượt giới hạn model.",
+      "scope_includes": ["Kiểm tra tokenizer/model revision và input tokens", "Phân bổ giới hạn context và phát hiện cắt mất nội dung cần thiết"],
+      "scope_excludes": ["Thiết kế nội dung prompt hoặc chat roles", "Lựa chọn sampling/temperature", "Huấn luyện tokenizer hoặc model"],
+      "language": "vi", "skill_type": "skill/competence", "proposal_number": 1,
+      "source_refs": ["S1"], "review_status": "curated_within_approved_scope"
+    },
+    {
+      "source": "SkillProof AI", "namespace": "skillproof-ai", "entity_type": "skill",
+      "external_id": "urn:skillproof-ai:skill:llm-prompt-chat-template",
+      "preferred_label": "Thiết kế prompt và chat template cho LLM",
+      "definition": "Thiết kế nội dung chỉ dẫn, ví dụ và vai trò hội thoại; biểu diễn chúng bằng chat template tương thích model và kiểm tra hành vi theo phiên bản prompt.",
+      "scope_includes": ["Tách chỉ dẫn, ví dụ và dữ liệu đầu vào trong prompt", "Kiểm tra role serialization và chat template theo bộ ca cố định"],
+      "scope_excludes": ["Đếm và phân bổ ngân sách token", "Thiết kế toàn bộ bảo vệ prompt injection", "Huấn luyện model hoặc kiểm định factual correctness của mọi output"],
+      "language": "vi", "skill_type": "skill/competence", "proposal_number": 2,
+      "source_refs": ["S1", "S5"], "review_status": "curated_within_approved_scope"
+    },
+    {
+      "source": "SkillProof AI", "namespace": "skillproof-ai", "entity_type": "skill",
+      "external_id": "urn:skillproof-ai:skill:rag-passage-provenance",
+      "preferred_label": "Phân đoạn tài liệu RAG và giữ locator nguồn",
+      "definition": "Tạo passage phục vụ truy xuất từ tài liệu theo cấu trúc và giới hạn kích thước; giữ liên kết tới vị trí, nguồn và revision để truy ngược passage về nội dung gốc.",
+      "scope_includes": ["Chia đoạn và kiểm tra biên passage", "Giữ locator và revision, kiểm tra truy vết sau phân đoạn"],
+      "scope_excludes": ["Mã hóa embeddings hoặc xếp hạng truy xuất", "Sinh câu trả lời RAG", "Tạo instruction dataset để fine-tuning"],
+      "language": "vi", "skill_type": "skill/competence", "proposal_number": 3,
+      "source_refs": ["S2", "S3", "S0"], "review_status": "curated_within_approved_scope"
+    },
+    {
+      "source": "SkillProof AI", "namespace": "skillproof-ai", "entity_type": "skill",
+      "external_id": "urn:skillproof-ai:skill:text-embedding-retrieval",
+      "preferred_label": "Truy xuất ngữ nghĩa bằng text embeddings",
+      "definition": "Mã hóa query và document bằng cấu hình tương thích trong cùng không gian vector, lựa chọn phép đo tương đồng và lấy các kết quả top-k phù hợp tác vụ truy xuất.",
+      "scope_includes": ["Kiểm tra model, dimension, query/document encoding và version", "Thực hiện và kiểm tra semantic top-k retrieval"],
+      "scope_excludes": ["Giảm chiều t-SNE hoặc quantization embeddings", "Tích hợp toàn bộ RAG và sinh câu trả lời", "Mặc định bổ sung hybrid retrieval hoặc reranker mới"],
+      "language": "vi", "skill_type": "skill/competence", "proposal_number": 4,
+      "source_refs": ["S3"], "review_status": "curated_within_approved_scope"
+    },
+    {
+      "source": "SkillProof AI", "namespace": "skillproof-ai", "entity_type": "skill",
+      "external_id": "urn:skillproof-ai:skill:rag-grounded-answering",
+      "preferred_label": "Tích hợp trả lời RAG có citation và abstention",
+      "definition": "Dùng passage đã truy xuất làm context cho LLM, gắn kết luận với nguồn hỗ trợ và thực hiện abstention hoặc fallback khi thiếu căn cứ theo chính sách ứng dụng.",
+      "scope_includes": ["Ghép context từ passage sẵn có và giữ citation locator", "Kiểm tra đường xử lý khi nguồn thiếu, mâu thuẫn hoặc không hỗ trợ kết luận"],
+      "scope_excludes": ["Phân đoạn tài liệu hoặc xây retriever", "Thiết kế benchmark chất lượng độc lập", "Coi URL/citation tồn tại là đủ chứng minh câu trả lời đúng"],
+      "language": "vi", "skill_type": "skill/competence", "proposal_number": 5,
+      "source_refs": ["S2", "S0"], "review_status": "curated_within_approved_scope"
+    },
+    {
+      "source": "SkillProof AI", "namespace": "skillproof-ai", "entity_type": "skill",
+      "external_id": "urn:skillproof-ai:skill:rag-quality-evaluation",
+      "preferred_label": "Đánh giá retrieval và độ trung thực của câu trả lời RAG",
+      "definition": "Thiết kế bộ ca, rubric và phép đo tách biệt độ phù hợp của context, độ trung thực của câu trả lời với nguồn, citation và abstention; phân tích lỗi retrieval so với generation.",
+      "scope_includes": ["Bộ ca cố định, expected evidence và phân loại lỗi theo tầng", "Rà soát con người và giới hạn của đánh giá bằng model"],
+      "scope_excludes": ["Tích hợp tạo câu trả lời vào ứng dụng", "Chỉ kiểm JSON/schema", "Đo throughput, RAM hoặc latency runtime"],
+      "language": "vi", "skill_type": "skill/competence", "proposal_number": 6,
+      "source_refs": ["S4", "S0"], "review_status": "curated_within_approved_scope"
+    },
+    {
+      "source": "SkillProof AI", "namespace": "skillproof-ai", "entity_type": "skill",
+      "external_id": "urn:skillproof-ai:skill:llm-structured-output-validation",
+      "preferred_label": "Ràng buộc và xác thực output có cấu trúc từ LLM",
+      "definition": "Sử dụng schema hoặc grammar được runtime hỗ trợ, kết hợp validator ứng dụng để kiểm tra cấu trúc, kiểu dữ liệu và contract của output LLM, đồng thời xử lý kết quả sai, thiếu hoặc bị cắt.",
+      "scope_includes": ["Kiểm tra tập con schema/grammar runtime thực sự hỗ trợ", "Validate output và xử lý lỗi contract/fallback"],
+      "scope_excludes": ["Chứng minh độ đúng sự thật hoặc citation", "Chính sách bảo vệ dữ liệu nhạy cảm toàn hệ thống", "Coi cú pháp JSON hợp lệ là bằng chứng nội dung đúng"],
+      "language": "vi", "skill_type": "skill/competence", "proposal_number": 7,
+      "source_refs": ["S6", "S5"], "review_status": "curated_within_approved_scope"
+    },
+    {
+      "source": "SkillProof AI", "namespace": "skillproof-ai", "entity_type": "skill",
+      "external_id": "urn:skillproof-ai:skill:llm-trust-data-boundaries",
+      "preferred_label": "Bảo vệ ranh giới tin cậy và dữ liệu trong ứng dụng LLM",
+      "definition": "Áp dụng phân tách chỉ dẫn với dữ liệu không tin cậy, giới hạn quyền và kiểm tra dữ liệu vào/ra để giảm tác động prompt injection và rò rỉ thông tin trong ứng dụng LLM.",
+      "scope_includes": ["Xử lý passage và model output như dữ liệu không tin cậy", "Kiểm tra scope, least privilege và dữ liệu nhạy cảm trong output/log"],
+      "scope_excludes": ["Toàn bộ lĩnh vực cybersecurity", "Cam kết chặn mọi prompt injection bằng một prompt", "Chỉ validate cú pháp JSON hoặc chỉ chỉnh nội dung prompt"],
+      "language": "vi", "skill_type": "skill/competence", "proposal_number": 8,
+      "source_refs": ["S5", "S0"], "review_status": "curated_within_approved_scope"
+    },
+    {
+      "source": "SkillProof AI", "namespace": "skillproof-ai", "entity_type": "skill",
+      "external_id": "urn:skillproof-ai:skill:llm-decoding-stop-controls",
+      "preferred_label": "Cấu hình decoding và điều kiện dừng của LLM",
+      "definition": "Chọn và kiểm tra greedy hoặc sampling, tham số điều khiển phân bố token, giới hạn token sinh và điều kiện dừng phù hợp tác vụ; ghi lại cấu hình để đối chiếu hành vi đầu ra.",
+      "scope_includes": ["Kiểm tra temperature/sampling, stop tokens và output truncation", "So sánh cấu hình decoding trên cùng bộ ca"],
+      "scope_excludes": ["Thay trọng số hoặc precision model", "Thiết kế prompt content hoặc vận hành runtime", "Cam kết tái lập bitwise trên mọi phần cứng"],
+      "language": "vi", "skill_type": "skill/competence", "proposal_number": 9,
+      "source_refs": ["S1"], "review_status": "curated_within_approved_scope"
+    },
+    {
+      "source": "SkillProof AI", "namespace": "skillproof-ai", "entity_type": "skill",
+      "external_id": "urn:skillproof-ai:skill:llm-local-inference-operations",
+      "preferred_label": "Vận hành inference LLM local và đo hiệu năng",
+      "definition": "Vận hành model qua runtime local, quản lý tải model và request, xử lý lỗi tài nguyên; đo bộ nhớ, latency và throughput với cấu hình và phần cứng được ghi nhận.",
+      "scope_includes": ["Runbook local, quản lý request/model loading và lỗi timeout/thiếu RAM", "Đo hiệu năng thực tế có cấu hình và model revision"],
+      "scope_excludes": ["Tự chọn thuật toán/mức quantization", "Đánh giá độ trung thực nội dung câu trả lời", "Mặc định dùng cloud trả phí hoặc hứa model vừa RAM khi chưa đo"],
+      "language": "vi", "skill_type": "skill/competence", "proposal_number": 10,
+      "source_refs": ["S7", "S1", "S0"], "review_status": "curated_within_approved_scope"
+    },
+    {
+      "source": "SkillProof AI", "namespace": "skillproof-ai", "entity_type": "skill",
+      "external_id": "urn:skillproof-ai:skill:llm-weight-quantization-selection",
+      "preferred_label": "Đánh giá và lựa chọn quantization trọng số LLM",
+      "definition": "Lựa chọn cấu hình giảm precision trọng số được runtime hỗ trợ bằng cách đối chiếu chất lượng đầu ra và mức sử dụng tài nguyên với baseline trong điều kiện đo nhất quán.",
+      "scope_includes": ["Kiểm tra tương thích định dạng/precision với runtime", "So sánh chất lượng và bộ nhớ khi thay cấu hình quantization"],
+      "scope_excludes": ["Quantization embeddings hoặc giảm chiều vector", "LoRA, SFT hoặc phát minh thuật toán quantization", "Chỉ đo hiệu năng runtime mà không so sánh lựa chọn precision"],
+      "language": "vi", "skill_type": "skill/competence", "proposal_number": 11,
+      "source_refs": ["S1"], "review_status": "curated_within_approved_scope"
+    }
+  ],
+  "deferred_proposals": [12, 13, 14, 15, 16]
+}

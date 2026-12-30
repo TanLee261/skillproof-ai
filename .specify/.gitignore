@@ -1,0 +1,10 @@
+# Project-local CLI environment; never commit installed dependencies.
+.venv/
+
+# Upstream machine-local state.
+feature.json
+extensions/*/local-config.yml
+integrations/packages/
+integrations/packages.json
+**/*-config.local.yml
+workflows/runs/

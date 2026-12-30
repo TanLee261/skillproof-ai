@@ -1,0 +1,52 @@
+{
+  "manifest_version": 1,
+  "collected_on": "2026-12-27",
+  "purpose": "Local source collection only; no database import, crosswalk, translation or curated subset.",
+  "archives": [
+    {
+      "source": "ESCO",
+      "release": "v1.2.1",
+      "format": "classification CSV, English",
+      "acquisition": "Downloaded by project owner from the official ESCO portal",
+      "source_page": "https://esco.ec.europa.eu/en/use-esco/download",
+      "local_archive": "data/raw/esco/ESCO dataset - v1.2.1 - classification - en - csv.zip",
+      "sha256": "f9761b0b52be1828b38a3e5e0ae59a93a7b0ce358bc800f52f57a8b002adeb3e",
+      "bytes": 10045670,
+      "zip_entries": 19,
+      "license_identifier": "Commission Decision 2011/833/EU (ESCO classification reuse conditions)",
+      "rights_basis": "https://esco.ec.europa.eu/en/about-esco/faq",
+      "attribution": "This service uses the ESCO classification of the European Commission.",
+      "attribution_url": "https://ec.europa.eu/esco",
+      "reuse_conditions": "Acknowledge ESCO with the official statement for applications; clearly identify modified or adapted versions.",
+      "selected_file_inventory": [
+        {"path": "skills_en.csv", "records": 13960},
+        {"path": "occupations_en.csv", "records": 3043},
+        {"path": "occupationSkillRelations_en.csv", "records": 126051},
+        {"path": "skillSkillRelations_en.csv", "records": 5818}
+      ]
+    },
+    {
+      "source": "O*NET",
+      "release": "31.1 (December 2026)",
+      "format": "complete CSV database ZIP",
+      "acquisition": "Downloaded from the official O*NET Resource Center",
+      "source_page": "https://www.onetcenter.org/database.html",
+      "download_url": "https://www.onetcenter.org/dl_files/database/db_31_1_csv.zip",
+      "local_archive": "data/raw/onet/db_31_1_csv.zip",
+      "sha256": "34cc83255d3b112094f404470b2b122dee955261c56fed4a5fc7271ec3edb9cf",
+      "bytes": 16239249,
+      "zip_entries": 49,
+      "license_identifier": "CC BY 4.0",
+      "rights_basis": "https://www.onetcenter.org/license_db.html",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "O*NET 31.1 Database by the U.S. Department of Labor, Employment and Training Administration (USDOL/ETA), used under CC BY 4.0.",
+      "reuse_conditions": "Link to CC BY 4.0, credit the original source and USDOL/ETA, indicate changes; follow O*NET trademark guidance. Exceptions apply to non-database content.",
+      "selected_file_inventory": [
+        {"path": "db_31_1_csv/occupation_data.csv", "records": 1016},
+        {"path": "db_31_1_csv/essential_skills.csv", "records": 18200},
+        {"path": "db_31_1_csv/software_skills.csv", "records": 31821},
+        {"path": "db_31_1_csv/content_model_reference.csv", "records": 3006}
+      ]
+    }
+  ]
+}

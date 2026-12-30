@@ -1,0 +1,62 @@
+# Local environment and secrets (templates remain versioned).
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+credentials.json
+service-account*.json
+
+# Python environments, bytecode and tool/test caches.
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.tox/
+.nox/
+.coverage
+.coverage.*
+htmlcov/
+
+# Frontend dependencies, build outputs and browser-test artifacts.
+node_modules/
+dist/
+build/
+.vite/
+coverage/
+playwright-report/
+test-results/
+*.tsbuildinfo
+
+# Machine-local files, logs and runtime state.
+.DS_Store
+._*
+*.log
+/logs/
+/tmp/
+/temp/
+/runtime/
+.superpowers/
+.worktrees/
+
+# Private/unreviewed data and generated artifacts.
+# Store shareable manifests in data/manifests/ and reviewed fixtures in
+# evaluation/fixtures/, outside these directories.
+/data/private/
+/data/raw/
+/data/processed/
+/data/uploads/
+/data/repositories/
+/data/models/
+/data/indexes/
+/evaluation/private/
+/evaluation/results/
+
+# Gitignore does not remove tracked files or detect arbitrary secrets.
+# Review every staged file, including data outside the directories above.

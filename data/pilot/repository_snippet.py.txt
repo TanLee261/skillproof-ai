@@ -1,0 +1,11 @@
+# Synthetic static-analysis input. Read as text; do not execute.
+# This is not a GitHub snapshot and has no pinned commit.
+from fastapi import FastAPI
+
+app = FastAPI()
+
+
+@app.get("/tasks")
+def list_tasks(status: str = "open") -> list[dict[str, str]]:
+    tasks = [{"id": "demo-1", "status": "open"}]
+    return [task for task in tasks if task["status"] == status]

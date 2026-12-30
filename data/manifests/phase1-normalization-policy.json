@@ -1,0 +1,18 @@
+{
+  "policy_version": 1,
+  "algorithm": "NFKC-casefold-whitespace-v1",
+  "unicode_version": "15.1.0",
+  "baseline_manifest": {
+    "path": "data/manifests/phase1-taxonomy-r3.json",
+    "sha256": "582d8311b7d1a79bc6c89675101867cbafa85bc5062da74a97dc157fa63e412e"
+  },
+  "source_manifest": {
+    "path": "data/manifests/taxonomy-sources.json",
+    "sha256": "6ca130a3fcee2cf469790f998069da7832917d3c8bac4498bef8b4b55bc704ac"
+  },
+  "design_basis": "docs/superpowers/specs/database-knowledge-base-design.md sections 5.9 and 8.7",
+  "identity_policy": "Namespace + entity_type + exact external_id; never normalize IDs or merge concepts based on labels.",
+  "alias_policy": "Normalize only lookup forms; deduplicate within identity/language/normalized label; retain every raw spelling and source locator.",
+  "ambiguity_policy": "Retain all source-distinct candidates. No automatic equivalence mapping.",
+  "scope": "Local normalized taxonomy artifact only. No database import, inferred translations, prerequisite edges or deferred LLM proposals."
+}

@@ -1,0 +1,25 @@
+{
+  "id": "synthetic-backend-case-1",
+  "format_version": 1,
+  "scope": "local-synthetic-pilot",
+  "corpus_version": "synthetic-pilot-v1",
+  "inputs": {
+    "cv": "data/pilot/cv_vi.txt",
+    "jd": "data/pilot/jd_en.txt",
+    "code_text": "data/pilot/repository_snippet.py.txt",
+    "knowledge": "data/pilot/knowledge.json"
+  },
+  "repository": {
+    "kind": "synthetic_text_fixture",
+    "commit_sha": null,
+    "snapshot_status": "not_a_real_repository_snapshot",
+    "execute_allowed": false
+  },
+  "review_hints": {
+    "cv_self_declared_skill_ids": ["python", "fastapi", "sql"],
+    "jd_mandatory_skill_ids": ["python", "fastapi", "sql", "postgresql"],
+    "missing_cv_declaration_is_not_missing_competence": true,
+    "not_a_frozen_gold_dataset": true,
+    "notes": "Preferred testing/error-handling requirements are intentionally not mapped to this tiny skill list; they must not be silently dropped by a future extractor."
+  }
+}

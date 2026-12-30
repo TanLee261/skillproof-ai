@@ -1,0 +1,48 @@
+{
+  "manifest_version": 1,
+  "derivation_revision": 3,
+  "recorded_on": "2026-12-28",
+  "previous_manifest": "data/manifests/phase1-taxonomy-r2.json",
+  "catalog": {
+    "path": "data/manifests/skillproof-ai-llm-v1.json",
+    "sha256": "abdf9c1a2f017252333e535fc2be585cb958ee02299c7e7fc3e9b233c69ad969"
+  },
+  "local_output": "data/processed/phase1-taxonomy-r3.json",
+  "output_sha256": "2fe628f846eb46a7f038a0e600680a19b090e51930a5faebb7c9b329e64f81ed",
+  "output_bytes": 451682,
+  "generator": "backend/.venv/bin/python -m scripts.extend_llm_taxonomy",
+  "generator_path": "scripts/extend_llm_taxonomy.py",
+  "generator_sha256": "d4b6aeb3862e698f42495900db31d6b8a7449ec4e3c3cadb6924ba47936ad037",
+  "reproduction": [
+    "backend/.venv/bin/python -m scripts.curate_phase1_taxonomy",
+    "backend/.venv/bin/python -m scripts.apply_taxonomy_review",
+    "backend/.venv/bin/python -m scripts.extend_llm_taxonomy"
+  ],
+  "identity_counts": {
+    "esco_skill_uris": 387,
+    "onet_skill_element_ids": 19,
+    "skillproof_ai_skill_ids": 11,
+    "cross_source_canonical_skills": null
+  },
+  "local_extension": {
+    "namespace": "skillproof-ai",
+    "release": "llm-v1",
+    "identity_pattern": "urn:skillproof-ai:skill:<slug>",
+    "included_proposals": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
+    "deferred_proposals": [12, 13, 14, 15, 16],
+    "deferred_status": "proposed",
+    "review_status": "curated_within_approved_scope",
+    "definition_author": "SkillProof AI",
+    "upstream_records_changed": 0,
+    "prerequisite_edges_added": 0,
+    "occupation_links_added": 0,
+    "equivalence_mappings_added": 0
+  },
+  "limits": [
+    "Local definitions supplement the reviewed source identities; they are not fabricated ESCO/O*NET IDs.",
+    "No cross-source canonical count is asserted, and no complete LLM occupational coverage is claimed.",
+    "Review r2 and its unresolved semantic and upstream metadata decisions remain unchanged.",
+    "Citations support project-authored definitions; no source documents are mirrored into the corpus.",
+    "Taxonomy addition does not expand MVP feature scope. No database import."
+  ]
+}

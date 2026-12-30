@@ -1,0 +1,39 @@
+{
+  "manifest_version": 1,
+  "selection_spec": "data/manifests/phase1-selection.json",
+  "selection_spec_sha256": "b73d3390ef9abaa4323dbee05d422b1fe8641235342f18a31c76cd6b806cd5ca",
+  "source_manifest": "data/manifests/taxonomy-sources.json",
+  "local_output": "data/processed/phase1-taxonomy.json",
+  "output_sha256": "8756483ae8c831058546c790435c8ed0c79df95d9fec50d2dbd480dffa602cc5",
+  "output_bytes": 417807,
+  "generator": "backend/.venv/bin/python -m scripts.curate_phase1_taxonomy",
+  "groups": {
+    "kind": "project_curated_esco_occupation_roles_not_official_isco_groups",
+    "total": 11,
+    "by_role": {"AI/LLM": 2, "Backend": 5, "Data": 4},
+    "distinct_official_isco_groups": ["2511", "2512", "2513", "2521"]
+  },
+  "skills": {
+    "total_distinct_source_identities": 406,
+    "esco_concept_uris": 387,
+    "onet_element_ids": 19
+  },
+  "supplemental_onet_occupations": 4,
+  "onet_rating_rows_excluded": {
+    "not_relevant": 2,
+    "low_precision": 8
+  },
+  "candidate_occupation_mappings_needing_review": 4,
+  "confirmed_cross_source_mappings": 0,
+  "source_anomalies": {
+    "esco_duplicate_uri_rows": 1,
+    "esco_missing_skill_type_rows": 1,
+    "note": "The ESCO SQL skill URI occurs in two rows with different modifiedDate; both locators are retained and the later modifiedDate is displayed. The digital data processing skill row has a blank upstream skillType, retained as blank for review. No cross-source merge."
+  },
+  "limits": [
+    "The 11 project role groups are selected ESCO occupations, not 11 official ISCO groups; they span four distinct ISCO four-digit groups.",
+    "ESCO has no separately pinned LLM Engineer occupation in this selection; coverage for LLM-specific skills is not independently reviewed.",
+    "O*NET occupational links and candidate mappings are not an ESCO/O*NET crosswalk.",
+    "No Vietnamese translation, human-reviewed skill equivalence, learning resources, database import or application index."
+  ]
+}

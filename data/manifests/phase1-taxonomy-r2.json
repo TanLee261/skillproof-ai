@@ -1,0 +1,50 @@
+{
+  "manifest_version": 1,
+  "derivation_revision": 2,
+  "approval_status": "approved",
+  "previous_manifest": "data/manifests/phase1-taxonomy.json",
+  "review": {
+    "path": "data/manifests/phase1-review-approved.json",
+    "sha256": "678541c2aee3157efd8c25c65e789525d901271d4dbd09c01c814b9f862ac072"
+  },
+  "local_output": "data/processed/phase1-taxonomy-r2.json",
+  "output_sha256": "d2ab0b30cd257e9ed02068500405767f7fc20e9e067ed43899db3dab58e2ffa0",
+  "output_bytes": 427375,
+  "generator": "backend/.venv/bin/python -m scripts.apply_taxonomy_review",
+  "generator_path": "scripts/apply_taxonomy_review.py",
+  "generator_sha256": "435bfb729837a9eb1cdb0ca2fe9c57cc1deda971829371899cc4ed411bd3c05c",
+  "reproduction": [
+    "backend/.venv/bin/python -m scripts.curate_phase1_taxonomy",
+    "backend/.venv/bin/python -m scripts.apply_taxonomy_review"
+  ],
+  "identity_counts": {
+    "esco_skill_uris": 387,
+    "onet_skill_element_ids": 19,
+    "cross_source_canonical_skills": null
+  },
+  "groups": {
+    "project_esco_occupation_roles": 11,
+    "official_isco_groups": ["2511", "2512", "2513", "2521"]
+  },
+  "occupation_review": {
+    "approved_handling_decisions": 4,
+    "confirmed_close": 3,
+    "related_with_close_uncertain": 1,
+    "confirmed_exact": 0,
+    "rejected_exact": 1,
+    "uncertain_exact": 3,
+    "skill_identity_merges": 0,
+    "skill_link_transfers": 0
+  },
+  "anomaly_review": {
+    "approved_handling_decisions": 2,
+    "accepted_duplicate_same_uri": 1,
+    "pending_upstream_missing_metadata": 1,
+    "missing_fields": ["skillType", "reuseLevel"]
+  },
+  "limits": [
+    "Owner approval records acceptance of the review, not resolution of uncertain equivalence or missing upstream metadata.",
+    "These are project occupation relations, not an official crosswalk and not skill equivalence mappings.",
+    "No new skill identities, no merges, no database import. LLM proposal is separate and pending approval."
+  ]
+}

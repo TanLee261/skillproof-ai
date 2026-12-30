@@ -11,13 +11,18 @@ import sqlalchemy as sa
 from sqlalchemy.orm import Session
 
 from app.mention_matching import (
-    Normalization, Polarity, RawMention, find_mentions, validate_candidates,
+    Normalization, Polarity, RawMention, find_mentions_batched, validate_candidates,
 )
 from app.models.scope import Profile, Scope, SourceDocument
 from app.pdf_text_extraction import PdfExtractionError, extract_cv_pdf_text
 
 Status = Literal["mentions_found", "no_mentions", "no_readable_text", "unavailable"]
 ReasonCode = Literal["source_unavailable", "pdf_unprocessable"]
+MAX_SOURCE_MENTIONS = 256
+
+
+class MentionLimitExceeded(ValueError):
+    """The source yielded more mentions than the lifecycle can persist."""
 
 
 @dataclass(frozen=True)
@@ -112,8 +117,10 @@ def extract_source_mentions(
     mentions = tuple(
         _locate(raw, source, candidate_version, locator, revision, digest)
         for locator, text in units
-        for raw in find_mentions(text, candidate_labels)
+        for raw in find_mentions_batched(text, candidate_labels)
     )
+    if len(mentions) > MAX_SOURCE_MENTIONS:
+        raise MentionLimitExceeded("Source has too many detected mentions")
     return MentionResult(
         "mentions_found" if mentions else "no_mentions", None, mentions,
     )

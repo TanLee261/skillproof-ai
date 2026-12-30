@@ -1,6 +1,6 @@
 import pytest
 
-from app.mention_matching import find_mentions
+from app.mention_matching import find_mentions, find_mentions_batched
 
 
 def triples(text, labels):
@@ -35,12 +35,43 @@ def test_decomposed_accents_and_casefold_expansions_keep_original_offsets():
     "labels",
     [
         ("Python", "python"), ("Tôi", "To\u0302i"), ("",),
-        ("X" * 129,), ("x",) * 257,
+        ("X" * 513,), ("x",) * 257,
     ],
 )
 def test_ambiguous_or_unbounded_candidate_input_fails_closed(labels):
     with pytest.raises(ValueError):
         find_mentions("Python", labels)
+
+
+def test_candidate_labels_may_exceed_old_per_label_limit():
+    label = "Data " + ("Engineering " * 30)
+    assert len(label) > 128
+    mention, = find_mentions(label, (label,))
+    assert mention.text == label
+
+
+def test_catalog_larger_than_matcher_batch_merges_overlaps_globally():
+    labels = tuple(f"skill-{number:03}" for number in range(254)) + ("Node", "Node.js")
+    mentions = find_mentions_batched("I use Node.js", labels)
+    assert [(item.text, item.skill_label, item.start, item.end) for item in mentions] == [
+        ("Node.js", "Node.js", 6, 13),
+    ]
+
+
+def test_catalog_batch_deduplicates_direct_unknown_mentions():
+    labels = tuple(f"skill-{number:03}" for number in range(256))
+    mentions = find_mentions_batched("I use Zig", labels)
+    assert [(item.text, item.normalization, item.start, item.end) for item in mentions] == [
+        ("Zig", "unknown", 6, 9),
+    ]
+
+
+def test_unknown_direct_overlap_from_other_batch_does_not_hide_known_label():
+    labels = tuple(f"skill-{number:03}" for number in range(256)) + ("Node",)
+    mentions = find_mentions_batched("I use Node.js", labels)
+    assert [(item.text, item.normalization, item.skill_label) for item in mentions] == [
+        ("Node", "known_label", "Node"),
+    ]
 
 
 def test_empty_candidates_do_not_guess_from_unrelated_text():

@@ -8,6 +8,9 @@ from typing import Literal
 
 Polarity = Literal["affirmed", "negated", "uncertain"]
 Normalization = Literal["known_label", "unknown"]
+MAX_CANDIDATE_LABELS = 4096
+MAX_CANDIDATE_LABEL_LENGTH = 512
+MATCHER_BATCH_SIZE = 256
 _NEGATION = re.compile(
     r"(?:chưa\s+dùng|không\s+biết|không\s+dùng|không\s+yêu\s+cầu|"
     r"(?:have\s+)?not\s+used?|no\s+experience\s+with)\b",
@@ -34,12 +37,13 @@ class RawMention:
 
 def validate_candidates(candidate_labels: tuple[str, ...]) -> tuple[tuple[str, str], ...]:
     """Reject ambiguous candidate snapshots before accessing document text."""
-    if len(candidate_labels) > 256:
+    if not isinstance(candidate_labels, tuple) or len(candidate_labels) > MAX_CANDIDATE_LABELS:
         raise ValueError("Invalid candidate labels")
     seen: set[str] = set()
     prepared = []
     for label in candidate_labels:
-        if not isinstance(label, str) or not label.strip() or len(label) > 128:
+        if (not isinstance(label, str) or not label.strip()
+                or len(label) > MAX_CANDIDATE_LABEL_LENGTH):
             raise ValueError("Invalid candidate labels")
         normalized = unicodedata.normalize("NFC", unicodedata.normalize("NFC", label).casefold())
         if normalized in seen:
@@ -106,14 +110,8 @@ def _polarity(
     return "affirmed"
 
 
-def find_mentions(text: str, candidate_labels: tuple[str, ...]) -> tuple[RawMention, ...]:
-    """Find literal labels and restricted direct mentions, without canonical inference."""
-    prepared = validate_candidates(candidate_labels)
+def _raw_matches(text: str, prepared: tuple[tuple[str, str], ...]) -> list[tuple[int, int, str | None]]:
     comparable, starts, ends = _comparison(text)
-    excluded = [hit.span() for hit in re.finditer(
-        r"(?:\b[a-z]+://|www\.|(?<!\w)[/\\]|\b\w:[/\\])\S+"
-        r"|\b\S+[/\\]\S+|\b\S+\.(?:pdf|py|txt|docx)\b", text, re.IGNORECASE,
-    )]
     matches: list[tuple[int, int, str | None]] = []
     if prepared:
         options = sorted(prepared, key=lambda item: (-len(item[0]), item[0]))
@@ -144,8 +142,30 @@ def find_mentions(text: str, candidate_labels: tuple[str, ...]) -> tuple[RawMent
         )
         if valid and not any(a < end and start < b for a, b, _ in matches):
             matches.append((start, end, None))
+    return matches
+
+
+def _finish_mentions(text: str, matches: list[tuple[int, int, str | None]]) -> tuple[RawMention, ...]:
+    excluded = [hit.span() for hit in re.finditer(
+        r"(?:\b[a-z]+://|www\.|(?<!\w)[/\\]|\b\w:[/\\])\S+"
+        r"|\b\S+[/\\]\S+|\b\S+\.(?:pdf|py|txt|docx)\b", text, re.IGNORECASE,
+    )]
+    unique: dict[tuple[int, int], str | None] = {}
+    known_spans = [(start, end) for start, end, label in matches if label is not None]
+    for start, end, label in matches:
+        if label is None and any(a < end and start < b for a, b in known_spans):
+            continue
+        key = (start, end)
+        previous = unique.get(key)
+        if key not in unique or (previous is None and label is not None) or (
+            previous is not None and label is not None and label < previous
+        ):
+            unique[key] = label
+    ordered = [(start, end, label) for (start, end), label in unique.items()]
     selected: list[tuple[int, int, str | None]] = []
-    for start, end, label in sorted(matches, key=lambda item: (item[0], -(item[1] - item[0]))):
+    for start, end, label in sorted(
+        ordered, key=lambda item: (item[0], -(item[1] - item[0]), item[2] or "\uffff"),
+    ):
         if any(a < end and start < b for a, b in excluded):
             continue
         if not selected or start >= selected[-1][1]:
@@ -159,3 +179,24 @@ def find_mentions(text: str, candidate_labels: tuple[str, ...]) -> tuple[RawMent
         )
         for start, end, label in selected
     )
+
+
+def find_mentions(text: str, candidate_labels: tuple[str, ...]) -> tuple[RawMention, ...]:
+    """Find literal labels and restricted direct mentions, without canonical inference."""
+    prepared = validate_candidates(candidate_labels)
+    if len(prepared) > MATCHER_BATCH_SIZE:
+        raise ValueError("Candidate labels must be matched in bounded batches")
+    return _finish_mentions(text, _raw_matches(text, prepared))
+
+
+def find_mentions_batched(
+    text: str, candidate_labels: tuple[str, ...],
+) -> tuple[RawMention, ...]:
+    """Match a bounded full catalog and merge all candidate spans globally."""
+    prepared = validate_candidates(candidate_labels)
+    matches: list[tuple[int, int, str | None]] = []
+    for offset in range(0, len(prepared), MATCHER_BATCH_SIZE):
+        matches.extend(_raw_matches(text, prepared[offset:offset + MATCHER_BATCH_SIZE]))
+    if not prepared:
+        matches.extend(_raw_matches(text, ()))
+    return _finish_mentions(text, matches)

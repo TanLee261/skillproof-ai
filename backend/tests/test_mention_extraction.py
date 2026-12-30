@@ -11,7 +11,7 @@ from test_db_schema import database, migrated  # noqa: F401 - disposable databas
 from test_pdf_text_extraction import make_pdf
 
 import app.document_inputs as inputs
-from app.mention_extraction import extract_source_mentions
+from app.mention_extraction import MentionLimitExceeded, extract_source_mentions
 from app.models.scope import Profile, Scope, SourceDocument
 
 
@@ -97,6 +97,14 @@ def test_no_mentions_does_not_claim_missing_skill(profile):
     with Session(engine) as session:
         result = extract_source_mentions(session, profile_id, source.id, ("Python",), "v1")
     assert result.status == "no_mentions" and result.mentions == () and result.reason_code is None
+
+
+def test_extraction_rejects_more_than_lifecycle_item_limit(profile):
+    engine, _, profile_id, _ = profile
+    source = manual(engine, profile_id, "cv", " ".join(["Python"] * 257))
+    with Session(engine) as session:
+        with pytest.raises(MentionLimitExceeded):
+            extract_source_mentions(session, profile_id, source.id, ("Python",), "labels-v1")
 
 
 def test_profile_and_blocked_source_are_unavailable_without_leaking(profile):

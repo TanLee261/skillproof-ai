@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 TABLES = set("""scopes profiles source_documents corpus_versions corpus_sources skills
 skill_versions skill_sources skill_aliases skill_relations learning_resources
 resource_skills index_versions index_sources jobs cv_versions jd_versions cv_skills
-jd_requirements""".split())
+jd_requirements repositories repo_snapshots repo_code_chunks""".split())
 
 
 @pytest.fixture(scope="module")
@@ -51,6 +51,154 @@ def migrated(database):
 
 def test_foundation_tables(migrated):
     assert set(sa.inspect(migrated).get_table_names()) == TABLES | {"alembic_version"}
+
+
+def test_private_repo_tables_and_code_source_fk(migrated):
+    inspector = sa.inspect(migrated)
+    source_cols = {col["name"] for col in inspector.get_columns("source_documents")}
+    assert {"repo_snapshot_id", "relative_path"} <= source_cols
+    fks = inspector.get_foreign_keys("source_documents")
+    assert any(fk["referred_table"] == "repo_snapshots" and
+               fk["constrained_columns"] == ["repo_snapshot_id", "scope_id"] for fk in fks)
+    chunk_fks = inspector.get_foreign_keys("repo_code_chunks")
+    assert any(fk["referred_table"] == "source_documents" and
+               fk["constrained_columns"] == ["source_document_id", "repo_snapshot_id", "scope_id"]
+               for fk in chunk_fks)
+    assert any(set(u["column_names"]) == {"repository_id", "commit_sha", "inventory_sha256"}
+               for u in inspector.get_unique_constraints("repo_snapshots"))
+    assert any(set(u["column_names"]) == {"repo_snapshot_id", "relative_path"}
+               for u in inspector.get_unique_constraints("source_documents"))
+
+
+def _repo_rows(conn):
+    a, b, p, q, repo, snap, src = [uuid4() for _ in range(7)]
+    for scope, profile in ((a, p), (b, q)):
+        conn.execute(sa.text("INSERT INTO scopes(id,kind,storage_prefix) VALUES (:s,'profile',:prefix)"),
+                     {"s": scope, "prefix": f"scopes/{scope}/"})
+        conn.execute(sa.text("INSERT INTO profiles(id,scope_id,display_name) VALUES (:p,:s,'Owner')"),
+                     {"p": profile, "s": scope})
+    conn.execute(sa.text(
+        "INSERT INTO repositories(id,profile_id,scope_id,repository_name,rights_basis,usage_policy)"
+        " VALUES (:id,:profile,:scope,'owner/example','owner approval','user_provided')"
+    ), {"id": repo, "profile": p, "scope": a})
+    conn.execute(sa.text(
+        "INSERT INTO repo_snapshots(id,repository_id,scope_id,commit_sha,inventory_sha256,"
+        "storage_prefix,state,file_count,issues)"
+        " VALUES (:id,:repo,:scope,:commit,:digest,:prefix,'complete',1,'[]'::jsonb)"
+    ), {"id": snap, "repo": repo, "scope": a, "commit": "a" * 40,
+        "digest": "b" * 64, "prefix": f"scopes/{a}/repos/{snap}/"})
+    return a, b, snap, src
+
+
+def test_code_source_requires_same_scope_snapshot_and_relative_path(migrated):
+    with migrated.begin() as conn:
+        a, b, snap, src = _repo_rows(conn)
+        statement = sa.text(
+            "INSERT INTO source_documents(id,scope_id,source_kind,origin_key,revision_key,"
+            "content_sha256,content_mode,title,storage_key,metadata,usage_policy,rights_basis,"
+            "repo_snapshot_id,relative_path) VALUES "
+            "(:id,:scope,'code','owner/example','a','" + "a" * 64 +
+            "','file','module.py',:key,'{}'::jsonb,'user_provided','owner',:snapshot,:path)"
+        )
+        conn.execute(statement, {"id": src, "scope": a, "snapshot": snap, "path": "module.py",
+                                 "key": f"scopes/{a}/repos/{snap}/module.py"})
+    with pytest.raises(sa.exc.IntegrityError), migrated.begin() as conn:
+        conn.execute(statement, {"id": uuid4(), "scope": b, "snapshot": snap, "path": "other.py",
+                                 "key": f"scopes/{b}/repos/other.py"})
+    with pytest.raises(sa.exc.IntegrityError), migrated.begin() as conn:
+        conn.execute(statement, {"id": uuid4(), "scope": a, "snapshot": None, "path": None,
+                                 "key": "invalid"})
+    for invalid_path in ("../outside.py", "pkg\\outside.py"):
+        with pytest.raises(sa.exc.IntegrityError), migrated.begin() as conn:
+            conn.execute(statement, {"id": uuid4(), "scope": a, "snapshot": snap,
+                                     "path": invalid_path, "key": "scopes/invalid"})
+    with pytest.raises(sa.exc.IntegrityError), migrated.begin() as conn:
+        conn.execute(sa.text(
+            "INSERT INTO source_documents(id,scope_id,source_kind,origin_key,revision_key,"
+            "content_sha256,content_mode,title,text_content,metadata,usage_policy,rights_basis)"
+            " VALUES (:id,:scope,'code',:origin,'1',:digest,'text','Code',"
+            "'unverified code','{}'::jsonb,'user_provided','owner')"
+        ), {"id": uuid4(), "scope": a, "origin": str(uuid4()), "digest": "a" * 64})
+
+
+def test_chunk_rejects_cross_scope_or_wrong_snapshot(migrated):
+    with migrated.begin() as conn:
+        a, b, snap, src = _repo_rows(conn)
+        conn.execute(sa.text(
+            "INSERT INTO source_documents(id,scope_id,source_kind,origin_key,revision_key,"
+            "content_sha256,content_mode,title,storage_key,metadata,usage_policy,rights_basis,"
+            "repo_snapshot_id,relative_path) VALUES"
+            " (:id,:scope,'code',:origin,'a',:digest,'file','module.py',:key,'{}'::jsonb,"
+            "'user_provided','owner',:snapshot,'module.py')"
+        ), {"id": src, "scope": a, "origin": str(uuid4()), "digest": "a" * 64,
+            "key": f"scopes/{a}/repos/{snap}/module.py", "snapshot": snap})
+        statement = sa.text(
+            "INSERT INTO repo_code_chunks(id,source_document_id,repo_snapshot_id,scope_id,"
+            "ordinal,kind,name,text,line_start,line_end,commit_sha,chunker_version,state)"
+            " VALUES (:id,:source,:snapshot,:scope,0,'function','f','def f(): pass',1,1,"
+            ":commit,'ast-function-class-v1','pending_secret_review')"
+        )
+        conn.execute(statement, {"id": uuid4(), "source": src, "snapshot": snap,
+                                 "scope": a, "commit": "a" * 40})
+    for scope, snapshot, line_end in ((b, snap, 1), (a, uuid4(), 1), (a, snap, 0)):
+        with pytest.raises(sa.exc.IntegrityError), migrated.begin() as conn:
+            conn.execute(sa.text(
+                "INSERT INTO repo_code_chunks(id,source_document_id,repo_snapshot_id,scope_id,"
+                "ordinal,kind,name,text,line_start,line_end,commit_sha,chunker_version,state)"
+                " VALUES (:id,:source,:snapshot,:scope,1,'function','f','def f(): pass',"
+                "1,:end,:commit,'ast-function-class-v1','pending_secret_review')"
+            ), {"id": uuid4(), "source": src, "snapshot": snapshot,
+                "scope": scope, "end": line_end, "commit": "a" * 40})
+
+
+def test_published_repo_snapshot_and_raw_source_are_immutable(migrated):
+    with migrated.begin() as conn:
+        a, _, snap, src = _repo_rows(conn)
+        conn.execute(sa.text(
+            "INSERT INTO source_documents(id,scope_id,source_kind,origin_key,revision_key,"
+            "content_sha256,content_mode,title,storage_key,metadata,usage_policy,rights_basis,"
+            "repo_snapshot_id,relative_path) VALUES (:id,:scope,'code',:origin,'1',:digest,"
+            "'file','module.py',:key,'{}'::jsonb,'user_provided','owner',:snapshot,'module.py')"
+        ), {"id": src, "scope": a, "origin": str(uuid4()), "digest": "a" * 64,
+            "key": f"scopes/{a}/repos/{snap}/module.py", "snapshot": snap})
+    for query, params in (
+        ("UPDATE repo_snapshots SET state='partial' WHERE id=:id", {"id": snap}),
+        ("UPDATE source_documents SET content_sha256=:digest WHERE id=:id",
+         {"id": src, "digest": "b" * 64}),
+    ):
+        with pytest.raises(sa.exc.IntegrityError), migrated.begin() as conn:
+            conn.execute(sa.text(query), params)
+    with migrated.begin() as conn:
+        conn.execute(sa.text("UPDATE source_documents SET access_state='blocked' WHERE id=:id"),
+                     {"id": src})
+
+
+def test_migration_0003_downgrade_and_reupgrade():
+    if not os.getenv("SKILLPROOF_TEST_ADMIN_URL"):
+        pytest.skip("set SKILLPROOF_TEST_ADMIN_URL to run PostgreSQL migration tests")
+    admin = sa.create_engine(os.environ["SKILLPROOF_TEST_ADMIN_URL"], isolation_level="AUTOCOMMIT")
+    name = f"skillproof_test_{uuid4().hex}"
+    engine = sa.create_engine(admin.url.set(database=name))
+    with admin.connect() as conn:
+        conn.exec_driver_sql(f'CREATE DATABASE "{name}"')
+    try:
+        with engine.begin() as conn:
+            conn.exec_driver_sql("CREATE EXTENSION vector")
+        cfg = Config(str(ROOT / "alembic.ini"))
+        for direction, target, present in (
+            (command.upgrade, "head", True),
+            (command.downgrade, "0002", False),
+            (command.upgrade, "head", True),
+        ):
+            with engine.begin() as conn:
+                cfg.attributes["connection"] = conn
+                direction(cfg, target)
+            assert ("repo_snapshots" in sa.inspect(engine).get_table_names()) == present
+    finally:
+        engine.dispose()
+        with admin.connect() as conn:
+            conn.exec_driver_sql(f'DROP DATABASE "{name}"')
+        admin.dispose()
 
 
 def test_cv_jd_version_schema_has_required_pins_and_resolution_fields(migrated):

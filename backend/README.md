@@ -121,13 +121,41 @@ cho biết giới hạn phạm vi nguồn đã đọc. Không trả giá trị c
 dependency. `complete` chỉ có nghĩa đã đọc đủ **snapshot được chọn**, không
 phải toàn bộ repository upstream.
 
+`ScanResult.chunks` chứa chunk function/class Python từ chính bytes đã kiểm
+checksum: tên scope, text gốc, file, dòng đầu/cuối (1-based, inclusive) và
+commit SHA. Decorator được tính vào locator; class/method lồng nhau có thể
+trùng đoạn text. File không hợp lệ hoặc bị loại không có chunk. **Đây là code
+thô local, có thể chứa secret: không đưa vào log/index/cloud trước khi hoàn
+thành bước lọc secret riêng.** Scanner độc lập không ghi DB hoặc làm retrieval.
+
+`app.repo_snapshots.persist_repo_snapshot(...)` là service nội bộ để sao chép
+**tập file được chọn** từ snapshot local đã pin vào `data/private/scopes/<id>/`
+và lưu metadata, `source_documents` cùng `repo_code_chunks` trong PostgreSQL
+riêng của profile. Caller phải cung cấp profile đang active và quyền sử dụng
+rõ ràng (`user_provided` + attestation hoặc `licensed_content` từ manifest
+fixture đã rà soát + license đã kiểm hash); không tự suy ra quyền từ repo
+public. Nguồn licensed ngoài manifest này cần cơ chế tin cậy riêng ở bước
+ingest sau. Snapshot `partial` giữ mã
+issue cho file bị lỗi và chỉ lưu bytes đã qua checksum. Retry theo
+repo/commit/inventory là idempotent; `read_repo_file` chỉ dùng nội bộ, kiểm
+scope + hash trước khi trả bytes. File license/notice được giữ để truy vết
+nhưng không tạo chunk. **Chunk là staging code thô chưa lọc secret, không
+có trong index/retrieval, không có HTTP route hoặc đồng bộ cloud.** Không
+dùng tính năng này với dữ liệu riêng tư chưa được người dùng cho phép.
+Tổng bytes giữ trong bộ nhớ của một lượt lưu giới hạn 64 MiB; file vượt
+ngân sách gây `partial`, không bị âm thầm bỏ qua.
+Test: `PYTHONPATH=backend backend/.venv/bin/python -m pytest
+backend/tests/test_repo_snapshots.py backend/tests/test_db_schema.py -q`
+(DB disposable: `SKILLPROOF_TEST_ADMIN_URL`).
+
 Parser hỗ trợ Python, TOML, CFG/INI và `requirements*.txt`. YAML, Dockerfile và dòng
 dependency URL/editable/include chưa hỗ trợ được ghi issue `incomplete`;
 file sai checksum, không đọc được hoặc sai cú pháp cũng không được diễn giải
 thành “không có bằng chứng”. Đây chỉ là service local, chưa có route, job,
-chunk/index, tải repository mới, xử lý secret cho index hoặc gán E2/E3.
+index, tải repository mới, xử lý secret cho index hoặc gán E2/E3.
 Chạy test: `PYTHONPATH=backend backend/.venv/bin/python -m pytest
-backend/tests/test_repo_static.py backend/tests/test_repo_static_parsers.py -q`.
+backend/tests/test_repo_static.py backend/tests/test_repo_static_chunks.py
+backend/tests/test_repo_static_parsers.py -q`.
 
 `/health/live` không cần DB; `/health/ready` kiểm PostgreSQL/extension vector
 và trả 503 nếu thiếu cấu hình hoặc DB không sẵn sàng. Chạy standalone cần tự

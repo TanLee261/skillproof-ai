@@ -42,6 +42,22 @@ class ScanResult:
     chunks: tuple[CodeChunk, ...] = ()
 
 
+@dataclass(frozen=True)
+class VerifiedFile:
+    path: str
+    content: bytes
+    sha256: str
+    role: Literal["code", "config", "notice"]
+
+
+@dataclass(frozen=True)
+class VerifiedRepoScan:
+    result: ScanResult
+    files: tuple[VerifiedFile, ...]
+    notice_issues: tuple[ScanIssue, ...]
+    inventory_bytes: bytes
+
+
 class RepoScanError(ValueError):
     """Safe error for invalid manifest metadata or inventory."""
 

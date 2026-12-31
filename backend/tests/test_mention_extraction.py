@@ -164,7 +164,6 @@ def test_locators_cannot_be_mutated_between_mentions(profile):
 
 @pytest.mark.parametrize("kind,mode,policy", [
     ("cv", "text", "licensed_content"),
-    ("code", "text", "user_provided"),
     ("jd", "file", "user_provided"),
     ("cv", "metadata_only", "user_provided"),
 ])

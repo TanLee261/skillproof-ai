@@ -50,6 +50,8 @@ class SourceDocument(Base):
     language_tag = column(sa.Text, optional=True)
     storage_key = column(sa.Text, optional=True)
     text_content = column(sa.Text, optional=True)
+    repo_snapshot_id = column(sa.Uuid, optional=True)
+    relative_path = column(sa.Text, optional=True)
     source_metadata = obj("metadata")
     license_identifier = column(sa.Text, optional=True)
     usage_policy = text()
@@ -58,6 +60,9 @@ class SourceDocument(Base):
     created_at = timestamp(now=True)
     __table_args__ = (
         fk("scope_id", "scopes", "id"), sa.UniqueConstraint("id", "scope_id"),
+        fk("repo_snapshot_id scope_id", "repo_snapshots", "id scope_id"),
+        sa.UniqueConstraint("id", "repo_snapshot_id", "scope_id"),
+        sa.UniqueConstraint("repo_snapshot_id", "relative_path"),
         sa.UniqueConstraint("scope_id", "source_kind", "origin_key", "revision_key"),
         sa.Index(None, "scope_id", "source_kind", "created_at"),
         check("source_kind", "source_kind IN ('taxonomy','resource','synthetic','cv','jd','code')"),
@@ -69,4 +74,11 @@ class SourceDocument(Base):
               "(content_mode='file' AND coalesce(btrim(storage_key),'') <> '' AND text_content IS NULL)"),
         check("fields", "btrim(title) <> '' AND btrim(rights_basis) <> '' AND btrim(origin_key) <> '' AND btrim(revision_key) <> ''"),
         check("digest", "content_sha256 ~ '^[0-9a-f]{64}$'"), check("metadata", "jsonb_typeof(metadata)='object'"),
+        check("code_snapshot", "(source_kind='code' AND repo_snapshot_id IS NOT NULL "
+              "AND relative_path IS NOT NULL AND content_mode='file') OR "
+              "(source_kind<>'code' AND repo_snapshot_id IS NULL AND relative_path IS NULL)"),
+        check("relative_path", "relative_path IS NULL OR "
+              "(relative_path<>'' AND relative_path NOT LIKE '/%' "
+              "AND relative_path NOT LIKE '%\\%' "
+              "AND relative_path !~ '(^|/)\\.\\.?(/|$)')"),
     )

@@ -159,7 +159,7 @@ Tuần dự kiến: Week 04. Phụ thuộc: Phase 1; dùng hồ sơ Phase 2 cho 
   - Ghi locator cho E2/E3, ca dependency chỉ có cấu hình và ca không đủ bằng chứng; E1 lấy từ CV, không gán cho riêng repo. Tách repo lineage giữa dev/test.
 - [x] Tích hợp GitHub API, lấy repository metadata và commit SHA
   - Pin snapshot tại commit cụ thể; chốt quyền truy cập repo trước khi thu thập.
-- [ ] Phân tích Python AST, dependency và cấu hình
+- [x] Phân tích Python AST, dependency và cấu hình
   - Thu dữ kiện phục vụ E2/E3; không thực thi code repository.
 - [ ] Chunk theo function/class và lưu file/line/commit locator
   - Cho phép kiểm tra lại bằng chứng code.

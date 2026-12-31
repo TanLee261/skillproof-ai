@@ -44,10 +44,10 @@
 
 **Interfaces:** `scan_pinned_repo(repository: Mapping[str, object], *, project_root: Path) -> ScanResult` takes one entry from the pinned manifest. `ScanResult(repository: str, commit_sha: str, facts: tuple[Fact, ...], issues: tuple[ScanIssue, ...], scanned_paths: tuple[str, ...], source_state: Literal["complete", "incomplete"])`; `Fact(kind: str, name: str, path: str, line_start: int, line_end: int, commit_sha: str)`; `ScanIssue(path: str, code: str)`; invalid metadata/inventory raises `RepoScanError(code)` without upstream text. Parsers in Tasks 2–3 consume `(path: str, content: bytes, commit_sha: str)` and return facts/issues; until available, task 1 only implements safe selection/verification.
 
-- [ ] **Step 1: Write failing tests** in `test_repo_static.py`: synthetic manifest entry + inventory, hash-valid `.py`, tampered inventory, altered `.py`, `../outside.py`, absolute path, symlink to outside, snapshot/inventory path escaping project root, oversized file and unsupported YAML; assert no unsafe reads/facts and correct incomplete status.
-- [ ] **Step 2: Run RED:** `PYTHONPATH=backend backend/.venv/bin/python -m pytest backend/tests/test_repo_static.py -q`; expected import failure or missing scanner.
-- [ ] **Step 3: Implement** `scan_pinned_repo` and types, inventory checksum, safe regular-file read and deterministic traversal; paths and byte bounds before parsing. No `rglob` over untrusted directories.
-- [ ] **Step 4: Run GREEN:** same command; expected PASS. Check malformed metadata fails closed.
+- [x] **Step 1: Write failing tests** in `test_repo_static.py`: synthetic manifest entry + inventory, hash-valid `.py`, tampered inventory, altered `.py`, `../outside.py`, absolute path, symlink to outside, snapshot/inventory path escaping project root, oversized file and unsupported YAML; assert no unsafe reads/facts and correct incomplete status.
+- [x] **Step 2: Run RED:** `PYTHONPATH=backend backend/.venv/bin/python -m pytest backend/tests/test_repo_static.py -q`; expected import failure or missing scanner.
+- [x] **Step 3: Implement** `scan_pinned_repo` and types, inventory checksum, safe regular-file read and deterministic traversal; paths and byte bounds before parsing. No `rglob` over untrusted directories.
+- [x] **Step 4: Run GREEN:** same command; expected PASS. Check malformed metadata fails closed.
 
 ### Task 2: Python AST facts
 
@@ -55,10 +55,10 @@
 
 **Interfaces:** `parse_python(path: str, content: bytes, commit_sha: str) -> tuple[tuple[Fact, ...], tuple[ScanIssue, ...]]` using `ast.parse`; emit `import` and `definition` facts with AST line spans; nested methods/classes have qualified names. Import shared types from `repo_static_types.py`.
 
-- [ ] **Step 1: Write failing tests** for import/module, function/class/nested method lines, Python source containing side-effect statements not executed, syntax error, non-UTF8 source and integration with one good plus one bad file.
-- [ ] **Step 2: Run RED:** `PYTHONPATH=backend backend/.venv/bin/python -m pytest backend/tests/test_repo_static_parsers.py -q`; expected missing parser/failing assertions.
-- [ ] **Step 3: Implement** AST parser and scanner dispatch; parse without importing files, keep module and line locators, issue on malformed source.
-- [ ] **Step 4: Run GREEN:** focused parser + scanner tests pass.
+- [x] **Step 1: Write failing tests** for import/module, function/class/nested method lines, Python source containing side-effect statements not executed, syntax error, non-UTF8 source and integration with one good plus one bad file.
+- [x] **Step 2: Run RED:** `PYTHONPATH=backend backend/.venv/bin/python -m pytest backend/tests/test_repo_static_parsers.py -q`; expected missing parser/failing assertions.
+- [x] **Step 3: Implement** AST parser and scanner dispatch; parse without importing files, keep module and line locators, issue on malformed source.
+- [x] **Step 4: Run GREEN:** focused parser + scanner tests pass.
 
 ### Task 3: Dependency and config key facts
 
@@ -66,18 +66,18 @@
 
 **Interfaces:** `parse_declarations(path: str, content: bytes, commit_sha: str) -> tuple[tuple[Fact, ...], tuple[ScanIssue, ...]]`; returns `dependency` facts (`name` is normalized package name) and `config_key` facts (`name` is section/key, not value). Supported fields: `[project] dependencies`, `[project.optional-dependencies]`, `[tool.poetry.dependencies]` in `pyproject.toml`; `[options] install_requires` and `[options.extras_require]` in `setup.cfg`; direct names from `requirements*.txt`. `config_key` locator must match source key line; safe incomplete issue if not attributable.
 
-- [ ] **Step 1: Write failing tests** for `pudo/dataset` fixture `sqlalchemy` declaration; synthetic TOML dependencies/optional, CFG multiline install/extras, requirements comment/direct entries, safe key locators. Add malformed TOML/INI, unlocatable multiline, YAML and `-r`, `-e`, URL with token assertions (no raw token in result).
-- [ ] **Step 2: Run RED:** focused parser test; expected missing parser/failing assertions.
-- [ ] **Step 3: Implement** `tomllib`/`configparser` validity checks and source locator mapping; accept only safe package names, never follow requirements includes; scanner dispatches known formats, records unsupported config formats.
-- [ ] **Step 4: Run GREEN:** `PYTHONPATH=backend backend/.venv/bin/python -m pytest backend/tests/test_repo_static.py backend/tests/test_repo_static_parsers.py -q`; expected PASS.
+- [x] **Step 1: Write failing tests** for `pudo/dataset` fixture `sqlalchemy` declaration; synthetic TOML dependencies/optional, CFG multiline install/extras, requirements comment/direct entries, safe key locators. Add malformed TOML/INI, unlocatable multiline, YAML and `-r`, `-e`, URL with token assertions (no raw token in result).
+- [x] **Step 2: Run RED:** focused parser test; expected missing parser/failing assertions.
+- [x] **Step 3: Implement** `tomllib`/`configparser` validity checks and source locator mapping; accept only safe package names, never follow requirements includes; scanner dispatches known formats, records unsupported config formats.
+- [x] **Step 4: Run GREEN:** `PYTHONPATH=backend backend/.venv/bin/python -m pytest backend/tests/test_repo_static.py backend/tests/test_repo_static_parsers.py -q`; expected PASS.
 
 ### Task 4: Scope documentation and verification
 
 **Files:** Modify `backend/README.md`, `docs/project_plan.md`; optionally mark steps in this plan.
 
-- [ ] **Step 1: Verify** integration on dev fixture `micrograd` and `pudo/dataset`; assert pinned SHA, actual path/line and scoped `source_state`; do not modify pilot labels or test split.
-- [ ] **Step 2: Run backend suite** with project's disposable DB test setup (if available) and `git diff --check`; report any unrelated failure accurately. Targeted tests must pass.
-- [ ] **Step 3: Document** public API of local scanner, format/partial limitations in `backend/README.md`; tick only `Phân tích Python AST, dependency và cấu hình` in `docs/project_plan.md` after verification. Do not claim a complete repo pipeline.
+- [x] **Step 1: Verify** integration on dev fixture `micrograd` and `pudo/dataset`; assert pinned SHA, actual path/line and scoped `source_state`; do not modify pilot labels or test split.
+- [x] **Step 2: Run backend suite** with project's disposable DB test setup (if available) and `git diff --check`; report any unrelated failure accurately. Targeted tests must pass.
+- [x] **Step 3: Document** public API of local scanner, format/partial limitations in `backend/README.md`; tick only `Phân tích Python AST, dependency và cấu hình` in `docs/project_plan.md` after verification. Do not claim a complete repo pipeline.
 
 ## Handoff
 

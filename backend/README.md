@@ -221,3 +221,17 @@ backend/.venv/bin/python -m app.worker --once
 
 Phase 4 phải dùng `get_indexable_repo_chunks` với `review_id`; không truy vấn
 trực tiếp raw `repo_code_chunks` làm fallback.
+
+### Workflow S04 Repo & Review
+
+S04 dùng `POST /api/v1/profiles/{profile_id}/repo-review` làm adapter duy nhất
+với S05. Gửi `{"repository": null}` để chọn `skipped` mà không tạo job. Với
+repository đã pin, gửi cùng metadata/policy/rights/idempotency như endpoint
+ingest; response `202` trả `repo_job_id`, status URL và `Retry-After: 1`.
+
+Polling dùng
+`GET /api/v1/profiles/{profile_id}/repo-review/jobs/{job_id}`. Response chỉ
+chứa state, tiến độ, attempt counters, lỗi an toàn và counts/ID snapshot-review
+đã validate. `partial` có `can_continue: true`; caller chỉ được tiếp tục qua
+secret-review gate bằng `get_indexable_repo_chunks(review_id)`. Không trả
+parameters, local path, source, lease/token hoặc raw result reference.

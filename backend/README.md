@@ -235,3 +235,23 @@ chứa state, tiến độ, attempt counters, lỗi an toàn và counts/ID snaps
 đã validate. `partial` có `can_continue: true`; caller chỉ được tiếp tục qua
 secret-review gate bằng `get_indexable_repo_chunks(review_id)`. Không trả
 parameters, local path, source, lease/token hoặc raw result reference.
+
+### Acceptance checks cho repository static-only
+
+Phase 3 acceptance suite kiểm tra manifest fixture pinned, inventory checksum,
+license/provenance, locator file/line/commit, profile scope isolation và
+secret-review gate:
+
+```sh
+set -a; source .env; set +a
+export SKILLPROOF_TEST_ADMIN_URL="$(backend/.venv/bin/python -c 'import os; from sqlalchemy.engine import URL; print(URL.create("postgresql+psycopg", username=os.environ["POSTGRES_USER"], password=os.environ["POSTGRES_PASSWORD"], host="127.0.0.1", port=int(os.environ["POSTGRES_PORT"]), database="postgres").render_as_string(hide_password=False))')"
+PYTHONPATH=backend backend/.venv/bin/python -m pytest \
+  backend/tests/test_repo_fixture_acceptance.py \
+  backend/tests/test_repo_scope_acceptance.py \
+  backend/tests/test_repo_static_only_acceptance.py -q
+```
+
+Tests static-only không import hoặc execute module từ repository, không gọi
+subprocess/network/git clone và chỉ đọc snapshot local đã pin. Cross-profile
+snapshot, source document, chunk hoặc review đều bị từ chối; embedding và
+hybrid index không thuộc acceptance Phase 3.

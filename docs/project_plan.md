@@ -171,8 +171,8 @@ Tuần dự kiến: Week 04. Phụ thuộc: Phase 1; dùng hồ sơ Phase 2 cho 
   - Lỗi một phần có thể được review và người dùng tiếp tục theo spec.
 - [x] Kết nối S04 Repo & Review và S05 Job Processing
   - Cho phép bỏ qua repo, theo dõi tiến độ và xử lý lỗi qua workflow adapter.
-- [ ] Kiểm thử repo fixtures, locator, scope và static-only
-  - Chứng minh pipeline không chạy repo và không dùng nhầm snapshot.
+- [x] Kiểm thử repo fixtures, locator, scope và static-only
+  - Chứng minh pipeline không chạy repo và không dùng nhầm snapshot bằng acceptance suite.
 
 Superpowers Documents (dự kiến cho phạm vi COMPLEX):
 

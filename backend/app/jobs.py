@@ -35,6 +35,7 @@ def get_profile_job(session: Session, profile_id: UUID, job_id: UUID) -> Job | N
             Job.id, Job.kind, Job.state, Job.progress_percent,
             Job.attempt_count, Job.max_attempts, Job.created_at, Job.updated_at,
             Job.started_at, Job.finished_at, Job.error_code, Job.error_message_safe,
+            Job.result_ref,
         )).join(Profile, Profile.scope_id == Job.scope_id)
         .join(Scope, Scope.id == Profile.scope_id)
         .where(Job.id == job_id, Profile.id == profile_id,

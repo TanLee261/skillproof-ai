@@ -166,6 +166,50 @@ def _start(http, owner, tmp_path, **updates):
     return response
 
 
+def _review_result(conn, owner, snapshot_state):
+    repository_id, snapshot_id, review_id = uuid4(), uuid4(), uuid4()
+    conn.execute(sa.text(
+        """INSERT INTO repositories
+        (id, profile_id, scope_id, repository_name, rights_basis, usage_policy)
+        VALUES (:repository_id, :profile_id, :scope_id, :repository_name,
+                'owner attestation', 'user_provided')"""
+    ), {
+        "repository_id": repository_id,
+        "profile_id": owner["id"],
+        "scope_id": owner["scope_id"],
+        "repository_name": f"owner/example-{repository_id.hex[:8]}",
+    })
+    conn.execute(sa.text(
+        """INSERT INTO repo_snapshots
+        (id, repository_id, scope_id, commit_sha, inventory_sha256,
+         storage_prefix, state, file_count)
+        VALUES (:snapshot_id, :repository_id, :scope_id, :commit_sha,
+                :inventory_sha256, :storage_prefix, :state, 1)"""
+    ), {
+        "snapshot_id": snapshot_id,
+        "repository_id": repository_id,
+        "scope_id": owner["scope_id"],
+        "commit_sha": "a" * 40,
+        "inventory_sha256": "b" * 64,
+        "storage_prefix": f"scopes/{owner['scope_id']}/repos/{snapshot_id}/",
+        "state": snapshot_state,
+    })
+    conn.execute(sa.text(
+        """INSERT INTO repo_secret_reviews
+        (id, scope_id, snapshot_id, input_sha256, policy_sha256,
+         accepted_count, excluded_count)
+        VALUES (:review_id, :scope_id, :snapshot_id, :input_sha256,
+                :policy_sha256, 1, 0)"""
+    ), {
+        "review_id": review_id,
+        "scope_id": owner["scope_id"],
+        "snapshot_id": snapshot_id,
+        "input_sha256": "c" * 64,
+        "policy_sha256": "d" * 64,
+    })
+    return snapshot_id, review_id
+
+
 def test_status_queued_and_running_is_safe(migrated, tmp_path):
     with client(migrated) as http:
         owner = _profile(http)
@@ -199,34 +243,41 @@ def test_status_succeeded_and_partial_map_review_result(migrated, tmp_path):
         owner = _profile(http)
         accepted = _start(http, owner, tmp_path)
         job_id = accepted.json()["repo_job_id"]
-        result = (
-            '{"snapshot_id":"00000000-0000-0000-0000-000000000001",'
-            '"review_id":"00000000-0000-0000-0000-000000000002",'
-            '"snapshot_state":"complete","file_count":3,'
-            '"chunk_count":2,"issue_count":0}'
-        )
         with migrated.begin() as conn:
+            snapshot_id, review_id = _review_result(conn, owner, "complete")
             conn.execute(sa.text(
                 """UPDATE jobs SET state='succeeded', progress_percent=100,
                 attempt_count=1, started_at=clock_timestamp(),
                 finished_at=clock_timestamp(), updated_at=clock_timestamp(),
                 result_ref=CAST(:result AS jsonb) WHERE id=:id"""
-            ), {"id": job_id, "result": result})
+            ), {
+                "id": job_id,
+                "result": (
+                    f'{{"snapshot_id":"{snapshot_id}","review_id":"{review_id}",'
+                    '"snapshot_state":"complete","file_count":3,'
+                    '"chunk_count":2,"issue_count":0}'
+                ),
+            })
         succeeded = http.get(accepted.json()["status_url"])
-        result = result.replace('"complete"', '"partial"').replace(
-            '"file_count":3', '"file_count":2'
-        ).replace('"issue_count":0', '"issue_count":1')
         with migrated.begin() as conn:
+            snapshot_id, review_id = _review_result(conn, owner, "partial")
             conn.execute(sa.text(
                 """UPDATE jobs SET state='partial', result_ref=CAST(:result AS jsonb),
                 updated_at=clock_timestamp() WHERE id=:id"""
-            ), {"id": job_id, "result": result})
+            ), {
+                "id": job_id,
+                "result": (
+                    f'{{"snapshot_id":"{snapshot_id}","review_id":"{review_id}",'
+                    '"snapshot_state":"partial","file_count":2,'
+                    '"chunk_count":1,"issue_count":1}'
+                ),
+            })
         partial = http.get(accepted.json()["status_url"])
 
     succeeded_payload = succeeded.json()
     assert succeeded_payload["can_continue"] is False
-    assert succeeded_payload["repo_snapshot_id"].endswith("001")
-    assert succeeded_payload["secret_review_id"].endswith("002")
+    assert succeeded_payload["repo_snapshot_id"]
+    assert succeeded_payload["secret_review_id"]
     assert succeeded_payload["snapshot_state"] == "complete"
     assert partial.status_code == 200
     assert partial.json()["can_continue"] is True
@@ -281,6 +332,61 @@ def test_status_malformed_result_becomes_safe_invalid_result_ref(migrated, tmp_p
     assert payload["secret_review_id"] is None
     assert payload["can_continue"] is False
     assert "private" not in response.text
+
+
+def test_status_unowned_result_ids_are_failed_and_redacted(migrated, tmp_path):
+    with client(migrated) as http:
+        owner = _profile(http)
+        accepted = _start(http, owner, tmp_path)
+        with migrated.begin() as conn:
+            conn.execute(sa.text(
+                """UPDATE jobs SET state='partial', progress_percent=100,
+                attempt_count=1, started_at=clock_timestamp(),
+                finished_at=clock_timestamp(), updated_at=clock_timestamp(),
+                result_ref=CAST(:result AS jsonb) WHERE id=:id"""
+            ), {
+                "id": accepted.json()["repo_job_id"],
+                "result": (
+                    '{"snapshot_id":"00000000-0000-0000-0000-000000000001",'
+                    '"review_id":"00000000-0000-0000-0000-000000000002",'
+                    '"snapshot_state":"partial","file_count":2,'
+                    '"chunk_count":1,"issue_count":1}'
+                ),
+            })
+        response = http.get(accepted.json()["status_url"])
+
+    assert response.status_code == 200
+    assert response.json()["state"] == "failed"
+    assert response.json()["error_code"] == "invalid_result_ref"
+    assert response.json()["can_continue"] is False
+    assert response.json()["repo_snapshot_id"] is None
+
+
+def test_status_state_and_snapshot_state_mismatch_is_failed(migrated, tmp_path):
+    with client(migrated) as http:
+        owner = _profile(http)
+        accepted = _start(http, owner, tmp_path)
+        with migrated.begin() as conn:
+            conn.execute(sa.text(
+                """UPDATE jobs SET state='partial', progress_percent=100,
+                attempt_count=1, started_at=clock_timestamp(),
+                finished_at=clock_timestamp(), updated_at=clock_timestamp(),
+                result_ref=CAST(:result AS jsonb) WHERE id=:id"""
+            ), {
+                "id": accepted.json()["repo_job_id"],
+                "result": (
+                    '{"snapshot_id":"00000000-0000-0000-0000-000000000001",'
+                    '"review_id":"00000000-0000-0000-0000-000000000002",'
+                    '"snapshot_state":"complete","file_count":2,'
+                    '"chunk_count":1,"issue_count":1}'
+                ),
+            })
+        response = http.get(accepted.json()["status_url"])
+
+    assert response.status_code == 200
+    assert response.json()["state"] == "failed"
+    assert response.json()["error_code"] == "invalid_result_ref"
+    assert response.json()["repo_snapshot_id"] is None
 
 
 def test_status_rejects_missing_other_kind_and_deleting_profile(migrated, tmp_path):

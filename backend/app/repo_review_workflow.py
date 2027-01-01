@@ -6,9 +6,13 @@ from pathlib import Path
 from typing import Mapping
 from uuid import UUID
 
+import sqlalchemy as sa
 from sqlalchemy.orm import Session
 
 from app.jobs import get_profile_job
+from app.models.repo_secret_review import RepoSecretReview
+from app.models.repository import RepoSnapshot, Repository
+from app.models.scope import Profile, Scope
 from app.repo_ingest_jobs import (
     RepoIngestConflict,
     RepoIngestRequest,
@@ -114,6 +118,7 @@ def _invalid_result(status: RepoReviewStatus) -> RepoReviewStatus:
     return RepoReviewStatus(
         **{
             **status.__dict__,
+            "state": "failed",
             "error_code": _INVALID_RESULT_CODE,
             "error_message_safe": _INVALID_RESULT_MESSAGE,
             "snapshot_id": None,
@@ -127,7 +132,44 @@ def _invalid_result(status: RepoReviewStatus) -> RepoReviewStatus:
     )
 
 
-def _map_result(status: RepoReviewStatus, result: object) -> RepoReviewStatus:
+def _owned_result(
+    session: Session,
+    profile_id: UUID,
+    snapshot_id: UUID,
+    review_id: UUID,
+) -> bool:
+    snapshot = session.scalar(
+        sa.select(RepoSnapshot).join(
+            Repository, Repository.id == RepoSnapshot.repository_id,
+        ).join(
+            Profile, Profile.scope_id == RepoSnapshot.scope_id,
+        ).join(
+            Scope, Scope.id == RepoSnapshot.scope_id,
+        ).where(
+            RepoSnapshot.id == snapshot_id,
+            RepoSnapshot.scope_id == Scope.id,
+            Repository.scope_id == Scope.id,
+            Repository.profile_id == profile_id,
+            Profile.id == profile_id,
+            Scope.kind == "profile",
+            Scope.state == "active",
+        )
+    )
+    if snapshot is None:
+        return False
+    return bool(session.scalar(sa.select(sa.exists().where(
+        RepoSecretReview.id == review_id,
+        RepoSecretReview.snapshot_id == snapshot_id,
+        RepoSecretReview.scope_id == snapshot.scope_id,
+    ))))
+
+
+def _map_result(
+    session: Session,
+    profile_id: UUID,
+    status: RepoReviewStatus,
+    result: object,
+) -> RepoReviewStatus:
     if not isinstance(result, dict) or set(result) != _RESULT_KEYS:
         return _invalid_result(status)
     try:
@@ -141,6 +183,10 @@ def _map_result(status: RepoReviewStatus, result: object) -> RepoReviewStatus:
         ]
         if (snapshot_state not in {"complete", "partial"}
                 or any(type(value) is not int or value < 0 for value in counts)):
+            raise ValueError
+        if ((status.state == "partial") != (snapshot_state == "partial")
+                or (status.state == "succeeded" and snapshot_state != "complete")
+                or not _owned_result(session, profile_id, snapshot_id, review_id)):
             raise ValueError
     except (KeyError, TypeError, ValueError):
         return _invalid_result(status)
@@ -180,4 +226,4 @@ def get_repo_review_status(
     )
     if job.state not in {"succeeded", "partial"}:
         return status
-    return _map_result(status, job.result_ref)
+    return _map_result(session, profile_id, status, job.result_ref)

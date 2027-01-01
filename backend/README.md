@@ -198,3 +198,26 @@ tùy ý/obfuscation và không thay thế kiểm PII. Raw snapshot vẫn bất b
 Kiểm thử detector thật và PostgreSQL disposable:
 `PYTHONPATH=backend backend/.venv/bin/python -m pytest backend/tests/test_repo_secret*.py -q`
 (cần `SKILLPROOF_TEST_ADMIN_URL` và binary đã provision).
+
+### Job repository ingest
+
+Repository là tùy chọn; bỏ qua thì không enqueue job. Với snapshot local đã
+pin, client local có thể gửi `POST /api/v1/profiles/{profile_id}/repo-ingest-jobs`
+với `repository`, `project_root`, `usage_policy`, `rights_basis` và
+`idempotency_key`. Response `202` chỉ trả `job_id` và status URL; polling
+`GET /api/v1/profiles/{profile_id}/jobs/{job_id}` dùng `Retry-After: 1` khi
+đang chạy. Local path, parameters và source không xuất hiện trong status.
+
+Worker dùng PostgreSQL lease/heartbeat và retry bounded. `succeeded` nghĩa là
+snapshot complete và secret review hoàn tất; `partial` nghĩa là một số file
+đã được lưu/kiểm tra hợp lệ, file lỗi giữ issue an toàn và result vẫn có
+snapshot/review ID để người dùng tiếp tục. `failed` hoặc detector/policy/input
+lỗi không cấp chunk. Retry sau worker crash tái sử dụng snapshot/review bất biến,
+không tạo bản sao. Chạy một attempt local bằng:
+
+```sh
+backend/.venv/bin/python -m app.worker --once
+```
+
+Phase 4 phải dùng `get_indexable_repo_chunks` với `review_id`; không truy vấn
+trực tiếp raw `repo_code_chunks` làm fallback.

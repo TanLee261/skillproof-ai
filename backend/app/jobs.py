@@ -22,6 +22,7 @@ RECOVERY_BATCH = 100
 # the owning feature; registering a kind here does not start a worker.
 JOB_SCOPE_KINDS = {
     "profile_ingest": "profile",
+    "repo_ingest": "profile",
     "metadata_index": "knowledge",
     "delete_profile": "profile",
 }
@@ -34,6 +35,7 @@ def get_profile_job(session: Session, profile_id: UUID, job_id: UUID) -> Job | N
             Job.id, Job.kind, Job.state, Job.progress_percent,
             Job.attempt_count, Job.max_attempts, Job.created_at, Job.updated_at,
             Job.started_at, Job.finished_at, Job.error_code, Job.error_message_safe,
+            Job.result_ref,
         )).join(Profile, Profile.scope_id == Job.scope_id)
         .join(Scope, Scope.id == Profile.scope_id)
         .where(Job.id == job_id, Profile.id == profile_id,
@@ -171,6 +173,37 @@ def fail_active_attempt(
     job.lease_token = None
     job.lease_expires_at = None
     job.updated_at = now
+    session.flush()
+    return True
+
+
+def retry_active_attempt(
+    session: Session,
+    job_id: UUID,
+    token: UUID,
+    error_code: str,
+    safe_message: str,
+) -> bool:
+    """Requeue a live attempt or finish it when its retry budget is exhausted."""
+    try:
+        job = lock_active_attempt(session, job_id, token)
+    except ValueError:
+        return False
+    now = _clock(session)
+    job.error_code = error_code
+    job.error_message_safe = safe_message
+    job.lease_token = None
+    job.lease_expires_at = None
+    job.updated_at = now
+    if job.attempt_count < job.max_attempts:
+        job.state = "queued"
+        job.finished_at = None
+        job.available_at = now + timedelta(
+            seconds=min(300, 5 * (2 ** (job.attempt_count - 1)))
+        )
+    else:
+        job.state = "failed"
+        job.finished_at = now
     session.flush()
     return True
 

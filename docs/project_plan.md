@@ -167,7 +167,7 @@ Tuần dự kiến: Week 04. Phụ thuộc: Phase 1; dùng hồ sơ Phase 2 cho 
   - Phase này hoàn thiện chunk/locator/scope; embedding và hybrid index tích hợp đầy đủ tại Phase 4.
 - [x] Loại secret khỏi dữ liệu index
   - Giữ thông tin nhạy cảm ngoài retrieval; tiêu chí nhận diện được đặc tả và kiểm thử.
-- [ ] Tích hợp job, retry và trạng thái Partial
+- [x] Tích hợp job, retry và trạng thái Partial
   - Lỗi một phần có thể được review và người dùng tiếp tục theo spec.
 - [ ] Kết nối S04 Repo & Review và S05 Job Processing
   - Cho phép bỏ qua repo, theo dõi tiến độ và xử lý lỗi.

@@ -13,8 +13,9 @@ from app.indexes import publish_metadata, validate_metadata
 from app.jobs import (
     claim, fail_active_attempt, heartbeat, lock_active_attempt, recover_expired,
 )
+from app.repo_ingest_worker import process_repo_ingest_attempt
 
-WORKER_KINDS = {"metadata_index"}
+WORKER_KINDS = {"metadata_index", "repo_ingest"}
 HEARTBEAT_INTERVAL_SECONDS = 15.0
 SAFE_VALIDATION_ERROR = (
     "metadata_validation_failed",
@@ -71,6 +72,10 @@ def _run_attempt(
         try:
             job = lock_active_attempt(session, job_id, token)
         except ValueError:
+            return
+        if job.kind == "repo_ingest":
+            session.commit()
+            process_repo_ingest_attempt(session_factory, job_id, token, lease_lost)
             return
         if job.kind != "metadata_index":
             return

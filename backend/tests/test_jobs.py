@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session
 from test_db_schema import database, migrated  # noqa: F401 - disposable database fixture
 
 from app.jobs import (
-    claim, enqueue, heartbeat, lock_active_attempt, recover_expired,
+    claim, enqueue, heartbeat, lock_active_attempt, recover_expired, retry_active_attempt,
 )
 
 
@@ -209,3 +209,51 @@ def test_bad_request_is_not_queued(migrated, owner):
         session.rollback()
     with migrated.connect() as conn:
         assert conn.execute(sa.text("SELECT count(*) FROM jobs WHERE scope_id=:id"), {"id": owner}).scalar_one() == 0
+
+
+def test_retry_active_attempt_requeues_live_job_with_backoff(migrated, owner):
+    job_id = _enqueue(migrated, owner)
+    with Session(migrated) as session:
+        claimed, token = claim(session)
+        assert retry_active_attempt(session, claimed, token, "temporary_failure", "Try again")
+        session.commit()
+    row = _job(migrated, job_id)
+    assert row["state"] == "queued"
+    assert row["error_code"] == "temporary_failure"
+    assert row["lease_token"] is None and row["lease_expires_at"] is None
+    assert row["available_at"] is not None
+
+
+def test_retry_active_attempt_marks_exhausted_job_failed(migrated, owner):
+    job_id = _enqueue(migrated, owner)
+    with migrated.begin() as conn:
+        conn.execute(sa.text("UPDATE jobs SET max_attempts=1 WHERE id=:id"), {"id": job_id})
+    with Session(migrated) as session:
+        claimed, token = claim(session)
+        assert retry_active_attempt(session, claimed, token, "permanent_failure", "Stopped")
+        session.commit()
+    row = _job(migrated, job_id)
+    assert row["state"] == "failed" and row["error_code"] == "permanent_failure"
+    assert row["finished_at"] is not None
+
+
+def test_stale_retry_token_cannot_change_new_attempt(migrated, owner):
+    job_id = _enqueue(migrated, owner)
+    with Session(migrated) as session:
+        _, stale = claim(session)
+        session.commit()
+    with migrated.begin() as conn:
+        conn.execute(sa.text(
+            "UPDATE jobs SET lease_expires_at=clock_timestamp()-interval '1 second' WHERE id=:id"
+        ), {"id": job_id})
+    with Session(migrated) as session:
+        recover_expired(session)
+        session.commit()
+    with migrated.begin() as conn:
+        conn.execute(sa.text("UPDATE jobs SET available_at=clock_timestamp()-interval '1 second' WHERE id=:id"),
+                     {"id": job_id})
+    with Session(migrated) as session:
+        _, current = claim(session)
+        assert not retry_active_attempt(session, job_id, stale, "stale", "Stale")
+        session.commit()
+    assert _job(migrated, job_id)["lease_token"] == current

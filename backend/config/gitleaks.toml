@@ -1,0 +1,24 @@
+title = "SkillProof local secret review v1"
+[extend]
+useDefault = true
+
+[[rules]]
+id = "skillproof-credential-literal"
+description = "Conservative literal credentials"
+regex = '''(?i)(?:password|passwd|api[_-]?key|access[_-]?token|secret|client[_-]?secret)\s*["']?\s*[:=]\s*["']([^"'\r\n]{4,})["']'''
+secretGroup = 1
+
+[[rules]]
+id = "skillproof-url-credential"
+description = "URL userinfo"
+regex = '''[a-zA-Z][a-zA-Z0-9+.-]*://[^/\s:@]+:[^/\s@]+@'''
+
+[[rules]]
+id = "skillproof-private-key"
+description = "Private key marker"
+regex = '''-----BEGIN (?:RSA |EC |DSA |OPENSSH |ENCRYPTED )?PRIVATE KEY-----'''
+
+[[rules]]
+id = "skillproof-provider-token"
+description = "Provider token including standalone metadata"
+regex = '''(?:gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,}|AKIA[A-Z0-9]{16}|sk-[A-Za-z0-9_-]{20,})'''

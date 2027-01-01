@@ -12,7 +12,9 @@ from app.api_dependencies import get_session
 from app.repo_review_workflow import (
     RepoReviewConflict,
     RepoReviewRequest,
+    RepoReviewStatus,
     RepoReviewStart,
+    get_repo_review_status,
     start_repo_review,
 )
 
@@ -48,6 +50,29 @@ class RepoReviewStartResponse(BaseModel):
     repo_job_id: UUID | None
     status_url: str | None
     retry_after: int | None
+
+
+class RepoReviewStatusResponse(BaseModel):
+    id: UUID
+    state: str
+    progress_percent: int
+    attempt_count: int
+    max_attempts: int
+    created_at: object
+    updated_at: object
+    started_at: object | None
+    finished_at: object | None
+    error_code: str | None
+    error_message_safe: str | None
+    status_url: str
+    retry_after: int | None
+    repo_snapshot_id: UUID | None
+    secret_review_id: UUID | None
+    snapshot_state: str | None
+    file_count: int | None
+    chunk_count: int | None
+    issue_count: int | None
+    can_continue: bool
 
 
 def _request(body: RepoReviewStartBody) -> RepoReviewRequest:
@@ -92,3 +117,46 @@ def post_repo_review(
         response.headers["Location"] = result.status_url
         response.headers["Retry-After"] = "1"
     return result
+
+
+def _status_response(status: RepoReviewStatus) -> RepoReviewStatusResponse:
+    return RepoReviewStatusResponse(
+        id=status.id,
+        state=status.state,
+        progress_percent=status.progress_percent,
+        attempt_count=status.attempt_count,
+        max_attempts=status.max_attempts,
+        created_at=status.created_at,
+        updated_at=status.updated_at,
+        started_at=status.started_at,
+        finished_at=status.finished_at,
+        error_code=status.error_code,
+        error_message_safe=status.error_message_safe,
+        status_url=status.status_url,
+        retry_after=1 if status.state in {"queued", "running"} else None,
+        repo_snapshot_id=status.snapshot_id,
+        secret_review_id=status.review_id,
+        snapshot_state=status.snapshot_state,
+        file_count=status.file_count,
+        chunk_count=status.chunk_count,
+        issue_count=status.issue_count,
+        can_continue=status.can_continue,
+    )
+
+
+@router.get(
+    "/{profile_id}/repo-review/jobs/{job_id}",
+    response_model=RepoReviewStatusResponse,
+)
+def read_repo_review_status(
+    profile_id: UUID,
+    job_id: UUID,
+    response: Response,
+    session: Session = Depends(get_session),
+) -> RepoReviewStatusResponse:
+    status = get_repo_review_status(session, profile_id, job_id)
+    if status is None:
+        raise HTTPException(status_code=404, detail="Repository review job not found")
+    if status.state in {"queued", "running"}:
+        response.headers["Retry-After"] = "1"
+    return _status_response(status)

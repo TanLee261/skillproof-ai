@@ -235,7 +235,6 @@ chứa state, tiến độ, attempt counters, lỗi an toàn và counts/ID snaps
 đã validate. `partial` có `can_continue: true`; caller chỉ được tiếp tục qua
 secret-review gate bằng `get_indexable_repo_chunks(review_id)`. Không trả
 parameters, local path, source, lease/token hoặc raw result reference.
-
 ### Acceptance checks cho repository static-only
 
 Phase 3 acceptance suite kiểm tra manifest fixture pinned, inventory checksum,

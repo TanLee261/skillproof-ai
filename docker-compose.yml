@@ -50,6 +50,21 @@ services:
       retries: 5
       start_period: 10s
 
+  worker:
+    build:
+      context: ./backend
+    command: ["python", "-m", "app.worker"]
+    environment:
+      POSTGRES_HOST: db
+      POSTGRES_PORT: "5432"
+      POSTGRES_DB: ${POSTGRES_DB:-skillproof}
+      POSTGRES_USER: ${POSTGRES_USER:?Set POSTGRES_USER in your local .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in your local .env}
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: on-failure
+
   frontend:
     build:
       context: ./frontend

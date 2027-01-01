@@ -10,7 +10,7 @@
 
 - Người dùng là sinh viên IT/người chuyển việc; ứng dụng local phân tích CV/JD, repo GitHub tùy chọn, evidence E0–E3, coverage và roadmap học tập.
 - **Nét liền** trong sơ đồ biểu thị giao tiếp kiến trúc mục tiêu. Trạng thái thực tế nằm ở bảng triển khai bên dưới; sơ đồ không tự chứng minh đã có runtime.
-- Một backend FastAPI dạng **modular monolith**. Background Worker là vai trò/process Python dùng cùng code nghiệp vụ và PostgreSQL `jobs`, không phải microservice, queue hay DB mới. Cách khởi chạy worker chưa được chốt.
+- Một backend FastAPI dạng **modular monolith**. Background Worker là process Python riêng dùng cùng backend image/code nghiệp vụ và PostgreSQL `jobs`, không phải microservice, queue hay DB mới. Compose chạy worker process riêng; hiện handler chỉ xử lý publication metadata index.
 - Frontend React/TypeScript/Vite được Nginx phục vụ trong Compose local; `/api/` proxy đến FastAPI. DB dùng PostgreSQL + pgvector, graph prerequisite trong SQL. Raw file/cache local chỉ xuất hiện khi feature lưu file triển khai; chưa có private file store trong Compose hiện tại.
 - Localhost là mặc định. Nếu sau này công bố qua network hoặc đa người dùng, cần thiết kế xác thực/phân quyền riêng; profile UUID và scope filter không thay thế authentication.
 
@@ -63,7 +63,7 @@ flowchart LR
     worker -->|Local mặc định; cloud chỉ khi policy cho phép và người dùng opt-in| model
 ```
 
-API ghi job vào PostgreSQL và trả `202 Accepted` cho frontend; frontend polling `GET /jobs/{id}` qua API. Worker claim job từ bảng `jobs`, heartbeat và ghi kết quả qua DB; API không gọi worker trực tiếp. Việc worker gọi model/nguồn ngoài còn tùy từng job và quyền dùng nguồn. `files` không phải container triển khai độc lập. Hiện Compose chỉ có frontend, backend và DB; không có service worker/Ollama trong Compose.
+API ghi metadata-index job vào PostgreSQL và trả `202 Accepted`; client có thể poll knowledge-scoped job status. Worker claim job từ bảng `jobs`, heartbeat và publish qua DB fencing; API không gọi worker trực tiếp. Frontend hiện chưa tích hợp polling UI. Việc worker gọi model/nguồn ngoài còn tùy từng job và quyền dùng nguồn. `files` không phải container triển khai độc lập. Compose có frontend, backend, worker và DB; Ollama chưa là service trong Compose.
 
 ## 4. C4 Level 3 — Components bên trong backend
 
@@ -246,7 +246,7 @@ Metadata index hiện có chỉ phục vụ lookup alias theo corpus; chưa ph�
 
 **Điểm thiếu hoặc lệch đã phát hiện:**
 
-1. Design DB §8.5 quy định job lifecycle, nhưng code hiện mới có service `enqueue/claim/heartbeat/recover` và GET status; chưa có runner, API enqueue 202 hoặc polling UI. Kiến trúc mục tiêu giữ PostgreSQL queue và gắn worker là **dự kiến**.
+1. Design DB §8.5 quy định job lifecycle. Code hiện có service `enqueue/claim/heartbeat/recover`, metadata-index API `202`, knowledge-scoped polling và Compose runner cho metadata publication. Frontend polling UI và handlers cho job kinds khác chưa có.
 2. Design DB §8.2/§8.8 có `index_entries`, vector/BM25 artifact và điều kiện hybrid, nhưng migration/code hiện mới là metadata index. Phải có ranh giới representation trong interface retrieval; không trả metadata lookup như kết quả hybrid.
 3. Design DB §8.1–8.4 mới là logical contract cho CV/JD, repo, analysis và roadmap; code tương ứng chưa có. Sơ đồ Component là module dự kiến, không biểu thị chúng đã triển khai.
 4. Design DB §8.6 đặt ràng buộc worker fencing trước khi xóa; chưa có API/service deletion, private file store hoặc cache. Contract xóa cần được xác định ngay khi thêm private storage, rồi kiểm chứng xuyên kho ở Phase 8.
@@ -258,18 +258,18 @@ Metadata index hiện có chỉ phục vụ lookup alias theo corpus; chưa ph�
 
 | Phần | Hiện trạng kiểm từ repository | Trạng thái kiến trúc |
 |---|---|---|
-| Local Compose | `frontend`, `backend`, `db` với loopback ports; Nginx proxy `/api/` | Đã có cấu hình và tài liệu smoke local; không có worker service |
+| Local Compose | `frontend`, `backend`, `worker`, `db`; chỉ API/frontend có loopback ports; Nginx proxy `/api/` | Worker dùng cùng backend image, không mở port và phụ thuộc DB healthy |
 | Frontend | React Router scaffold, trang giới thiệu và 404; chưa gọi API nghiệp vụ | Đã có khung; S01–S09 dự kiến |
-| Backend API | FastAPI app, health, `POST/GET profiles`, GET job status theo profile scope | Đã có API nền; CV/JD, analysis, roadmap, delete dự kiến |
+| Backend API | FastAPI app, health, `POST/GET profiles`, profile job GET, metadata-index job `202` và knowledge job GET | CV/JD, analysis, roadmap, delete dự kiến; CV/JD draft hiện đồng bộ |
 | DB nền | ORM/migration cho scopes, profiles, source, corpus/skill/resource, index metadata và jobs | Đã có trong code; không khẳng định toàn 33 bảng logic đã có |
 | KB pilot | Import/seal synthetic pilot, alias lookup và metadata index lifecycle | Có service/test; chưa chứng minh dữ liệu ESCO/O*NET đã nạp DB |
-| Job | Enqueue/claim/heartbeat/recover và metadata publication service | Có service/test; runner thực và job API 202 dự kiến |
+| Job | Enqueue/claim/heartbeat/recover; metadata-index enqueue/status API; fenced metadata publication worker | Có integration tests; chỉ `metadata_index` handler được chạy, frontend polling UI chưa tích hợp |
 | RAG/AI | BGE-M3 smoke local; chưa có retrieval hybrid/evidence/planner/LLM adapter | Smoke không là benchmark sản phẩm |
 | Private lifecycle | Profile scope nền; chưa có CV/JD/repo private store, deletion toàn kho | Dự kiến theo phase |
 
 ## 9. Quyết định cần chốt khi thiết kế feature
 
-- **Worker deployment:** cùng backend image/process phụ hay lệnh Python riêng dùng cùng codebase? Cả hai giữ modular monolith và PostgreSQL `jobs`; quyết định ở feature worker, không thêm service nghiệp vụ mới.
+- **Worker deployment:** Đã chọn Compose service riêng dùng cùng backend image và PostgreSQL `jobs`; không thêm broker hoặc service nghiệp vụ.
 - **Private file storage:** đường dẫn local theo `scope.storage_prefix`, cách làm file write/rename an toàn, retention/log/cache và deletion manifest. Không mặc định có named volume cho private files trong Compose hiện tại.
 - **Hybrid BM25 artifact:** lưu trong PostgreSQL hay artifact local versioned; design DB cho phép artifact ngoài SQL nếu có key/checksum. Chọn theo benchmark và giới hạn RAM/M1.
 - **LLM provider:** Ollama local, API có privacy gate hoặc chỉ template fallback; không gửi private CV/code lên cloud mặc định.

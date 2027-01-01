@@ -1,0 +1,1 @@
+[{{range $i, $f := .}}{{if $i}},{{end}}{"rule_id":{{printf "%q" $f.RuleID}},"line_start":{{$f.StartLine}},"line_end":{{$f.EndLine}}}{{end}}]

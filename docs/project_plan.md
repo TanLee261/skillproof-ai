@@ -165,7 +165,7 @@ Tuần dự kiến: Week 04. Phụ thuộc: Phase 1; dùng hồ sơ Phase 2 cho 
   - Cho phép kiểm tra lại bằng chứng code.
 - [x] Lưu repository snapshot và dữ liệu cho private index
   - Phase này hoàn thiện chunk/locator/scope; embedding và hybrid index tích hợp đầy đủ tại Phase 4.
-- [ ] Loại secret khỏi dữ liệu index
+- [x] Loại secret khỏi dữ liệu index
   - Giữ thông tin nhạy cảm ngoài retrieval; tiêu chí nhận diện được đặc tả và kiểm thử.
 - [ ] Tích hợp job, retry và trạng thái Partial
   - Lỗi một phần có thể được review và người dùng tiếp tục theo spec.

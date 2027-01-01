@@ -330,18 +330,18 @@ def test_read_does_not_reopen_file_after_hash_check(migrated, tmp_path, monkeypa
     person = owner(migrated)
     snap = save(migrated, person.id, repo, tmp_path)
     target = tmp_path / "private" / files(migrated, snap)[0].storage_key
-    original = Path.read_bytes
+    original = Path.open
     calls = 0
 
-    def changed_after_check(path):
+    def changed_after_check(path, *args, **kwargs):
         nonlocal calls
         if path == target:
             calls += 1
             if calls > 1:
-                return b"unverified text"
-        return original(path)
+                raise AssertionError("verified blob must not be reopened")
+        return original(path, *args, **kwargs)
 
-    monkeypatch.setattr(Path, "read_bytes", changed_after_check)
+    monkeypatch.setattr(Path, "open", changed_after_check)
     with Session(migrated) as session:
         assert read_repo_file(session, person.id, snap, "module.py",
                               storage_root=tmp_path / "private") == b"def f(): pass\n"

@@ -44,6 +44,7 @@ test-results/
 /runtime/
 .superpowers/
 .worktrees/
+/.tools/
 
 # Private/unreviewed data and generated artifacts.
 # Store shareable manifests in data/manifests/ and reviewed fixtures in

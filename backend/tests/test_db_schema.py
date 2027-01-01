@@ -14,7 +14,8 @@ ROOT = Path(__file__).resolve().parents[1]
 TABLES = set("""scopes profiles source_documents corpus_versions corpus_sources skills
 skill_versions skill_sources skill_aliases skill_relations learning_resources
 resource_skills index_versions index_sources jobs cv_versions jd_versions cv_skills
-jd_requirements repositories repo_snapshots repo_code_chunks""".split())
+jd_requirements repositories repo_snapshots repo_code_chunks
+repo_secret_reviews repo_secret_decisions repo_secret_findings""".split())
 
 
 @pytest.fixture(scope="module")

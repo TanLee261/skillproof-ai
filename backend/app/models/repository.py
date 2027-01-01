@@ -64,6 +64,7 @@ class RepoCodeChunk(Base):
     state = text("pending_secret_review")
     text = column(sa.Text)
     __table_args__ = (
+        sa.UniqueConstraint("id", "scope_id", "repo_snapshot_id", name="uq_repo_chunk_owner"),
         sa.UniqueConstraint("source_document_id", "ordinal"),
         sa.ForeignKeyConstraint(
             ["source_document_id", "repo_snapshot_id", "scope_id"],

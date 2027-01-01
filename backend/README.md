@@ -163,3 +163,38 @@ export `POSTGRES_HOST/PORT/DB/USER/PASSWORD`; không tự load `.env`.
 Chưa bật CORS; frontend dùng same-origin/proxy local. Chưa tự đọc `.env`; truyền
 host/port qua CLI. Dừng server bằng Ctrl+C. Không dùng chế độ này như production
 setup.
+
+## Secret review cho code index
+
+`app.repo_secret_reviews.review_repo_secrets(session, profile_id, snapshot_id,
+storage_root=..., tool_root=...)` tạo review bất biến trong transaction riêng
+(session chưa mở transaction). `get_indexable_repo_chunks(..., review_id, ...)`
+là cổng đọc dành cho Phase 4: kiểm quyền hiện tại, bytes, AST/locator, membership,
+input digest và policy trước khi trả chỉ chunk accepted. Consumer phải pin review
+ID; không truy vấn raw chunk làm fallback. Chưa tạo embedding, index hoặc API.
+
+Gitleaks **8.24.2 darwin_arm64**, MIT, nằm local tại `.tools/gitleaks/8.24.2/`.
+Provision thủ công từ release chính thức:
+`https://github.com/gitleaks/gitleaks/releases/download/v8.24.2/gitleaks_8.24.2_darwin_arm64.tar.gz`.
+Kiểm SHA-256 archive với `backend/config/gitleaks-lock.json`, đọc LICENSE, rồi
+chỉ giải nén `gitleaks` và `LICENSE` vào thư mục trên; đặt binary executable
+(`chmod 700`). Kiểm hash binary với lock trước sử dụng. Không cài global;
+runtime không tự download hoặc tìm PATH. Config/template do ứng dụng quản lý
+cũng được kiểm hash; thay đổi policy cần review mới.
+
+Scanner chạy `dir` trên file tạm tên opaque trong private root (thư mục 0700,
+file 0600), dọn sau mỗi attempt; stdin của phiên bản này không có locator dòng
+phù hợp. Report chỉ chứa rule ID và dòng, không chứa secret. Finding giao dòng
+loại toàn chunk; method sạch không giao dòng có thể giữ dù class bị loại.
+Private-key marker, denylist và metadata nhạy cảm loại cả file.
+
+Giới hạn: 1 MB/file, 64 MiB/review, 1 MiB/report, 10.000 findings/review,
+timeout subprocess 10 giây và kiểm ngân sách 120 giây/review. Scope bị khóa
+trong lúc review để serialize retry/publication; thao tác cùng profile có thể
+phải chờ. Lỗi detector, quyền hoặc toàn vẹn đều chặn cấp chunk.
+Accepted **không bảo đảm secret-free**: vẫn có false negatives với secret
+tùy ý/obfuscation và không thay thế kiểm PII. Raw snapshot vẫn bất biến, riêng tư.
+
+Kiểm thử detector thật và PostgreSQL disposable:
+`PYTHONPATH=backend backend/.venv/bin/python -m pytest backend/tests/test_repo_secret*.py -q`
+(cần `SKILLPROOF_TEST_ADMIN_URL` và binary đã provision).

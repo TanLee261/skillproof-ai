@@ -91,7 +91,8 @@ def _write(parent: Path, name: str, content: bytes, digest: str) -> None:
 
 def _check_files(root: Path, scope: UUID, snapshot: RepoSnapshot,
                  documents: list[SourceDocument], *,
-                 requested_id: UUID | None = None) -> bytes | None:
+                 requested_id: UUID | None = None,
+                 max_bytes: int = 64 * 1024 * 1024) -> bytes | None:
     base = _storage_base(root, scope)
     folder = base / str(snapshot.id)
     if not folder.is_dir() or folder.is_symlink():
@@ -105,7 +106,13 @@ def _check_files(root: Path, scope: UUID, snapshot: RepoSnapshot,
         try:
             if target.is_symlink() or not stat.S_ISREG(target.lstat().st_mode):
                 raise RepoStorageError("storage_mismatch")
-            content = target.read_bytes()
+            limit = 64 * 1024 * 1024 if name == "inventory.json" else max_bytes
+            with target.open("rb") as source:
+                if os.fstat(source.fileno()).st_size > limit:
+                    raise RepoStorageError("review_input_limit")
+                content = source.read(limit + 1)
+            if len(content) > limit:
+                raise RepoStorageError("review_input_limit")
             if sha256(content).hexdigest() != digest:
                 raise RepoStorageError("storage_mismatch")
             if requested_id is not None and name == f"{requested_id}.blob":
@@ -285,6 +292,7 @@ def read_repo_file(
     relative_path: str,
     *,
     storage_root: Path = PRIVATE_STORAGE_ROOT,
+    max_bytes: int = 64 * 1024 * 1024,
 ) -> bytes:
     """Internal owner-only read; never expose unchecked raw code to retrieval."""
     if (not isinstance(relative_path, str) or not relative_path or "\\" in relative_path
@@ -316,6 +324,7 @@ def read_repo_file(
         raise RepoStorageError("storage_mismatch")
     verified = _check_files(
         Path(storage_root), scope_id, snapshot, [document], requested_id=document.id,
+        max_bytes=max_bytes,
     )
     if verified is None:
         raise RepoStorageError("storage_mismatch")

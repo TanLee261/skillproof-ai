@@ -1,0 +1,8 @@
+{
+  "version": "8.24.2",
+  "platform": "darwin_arm64",
+  "archive_sha256": "90d13686937ac7429b97a3acbf1e1d0ce90d92ae2d0cf46a690bd8ae5230bea0",
+  "binary_sha256": "c75ea6f594e0a857efa1220fa08088b55e1465a32ab00cfc7aa2ec64cec031fe",
+  "config_sha256": "d1f654f1f1f62637eb4ee299298e43931162f5ddbea3a13cb9e5a1446426a51b",
+  "template_sha256": "2b3ed09d9c590a21ca63917fecd06e5b57ce190cd8dd9bfa6ee45230ca34930d"
+}

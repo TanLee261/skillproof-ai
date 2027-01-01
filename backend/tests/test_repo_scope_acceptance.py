@@ -2,6 +2,7 @@
 
 from hashlib import sha256
 import json
+import os
 from pathlib import Path
 
 import pytest
@@ -19,6 +20,12 @@ from test_repo_snapshots import files, owner, save
 from test_repo_static import fixture as make_repo
 
 TOOL = Path(__file__).resolve().parents[2] / ".tools/gitleaks/8.24.2"
+
+
+@pytest.fixture(scope="module", autouse=True)
+def require_acceptance_database():
+    if not os.getenv("SKILLPROOF_TEST_ADMIN_URL"):
+        pytest.fail("SKILLPROOF_TEST_ADMIN_URL is required for scope acceptance tests")
 
 
 def _review(engine, root, profile_id, snapshot_id):
@@ -97,6 +104,9 @@ def test_other_profile_cannot_read_snapshot_or_review(migrated, tmp_path):
     with pytest.raises(SecretScanError):
         _read(migrated, tmp_path, owner_b.id, snapshot, review_id)
     assert _read(migrated, tmp_path, owner_a.id, snapshot, review_id)
+    with Session(migrated) as session:
+        review = session.get(RepoSecretReview, review_id)
+        assert review.scope_id == owner_a.scope_id
 
 
 def test_deleting_scope_blocks_read_and_review_gate(migrated, tmp_path):

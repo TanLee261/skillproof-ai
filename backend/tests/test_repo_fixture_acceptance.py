@@ -29,6 +29,10 @@ def _safe_path(root: Path, value: str) -> Path:
 
 
 def test_curated_fixture_has_pinned_provenance_and_verified_inventory():
+    manifest = json.loads(MANIFEST.read_text())
+    assert manifest["snapshot_policy"]["execution"].startswith("No repository imports")
+    assert manifest["snapshot_policy"]["acquisition"].startswith("git fetch")
+    assert manifest["snapshot_policy"]["storage"].startswith("data/repositories/")
     for repo in (_manifest_repo("karpathy/micrograd"), _manifest_repo("pudo/dataset")):
         assert len(repo["commit_sha"]) == 40
         assert len(repo["inventory_sha256"]) == 64
@@ -39,9 +43,16 @@ def test_curated_fixture_has_pinned_provenance_and_verified_inventory():
         assert inventory.is_file() and not inventory.is_symlink()
         inventory_bytes = inventory.read_bytes()
         assert sha256(inventory_bytes).hexdigest() == repo["inventory_sha256"]
+        entries = json.loads(inventory_bytes)
+        assert sum("excluded_reason" not in entry for entry in entries) == repo["file_count"]
+        assert repo["provenance"]["commit_object_verified"] is True
+        assert repo["provenance"]["acquisition"]
     micrograd = _manifest_repo("karpathy/micrograd")
     assert micrograd["license"]["path"] == "LICENSE"
     assert micrograd["license"]["rights_basis"].strip()
+    license_path = _safe_path(ROOT, micrograd["snapshot_path"]) / micrograd["license"]["path"]
+    assert license_path.is_file() and not license_path.is_symlink()
+    assert sha256(license_path.read_bytes()).hexdigest() == micrograd["license"]["sha256"]
 
 
 def test_micrograd_locator_has_exact_pinned_source():
@@ -49,8 +60,25 @@ def test_micrograd_locator_has_exact_pinned_source():
     result = scan_pinned_repo(repo, project_root=ROOT)
 
     backward = next(chunk for chunk in result.chunks if chunk.name == "Value.backward")
-    source = (ROOT / repo["snapshot_path"] / backward.path).read_text()
-    expected = "".join(source.splitlines(keepends=True)[backward.line_start - 1:backward.line_end])
+    expected = (
+        "    def backward(self):\n"
+        "\n"
+        "        # topological order all of the children in the graph\n"
+        "        topo = []\n"
+        "        visited = set()\n"
+        "        def build_topo(v):\n"
+        "            if v not in visited:\n"
+        "                visited.add(v)\n"
+        "                for child in v._prev:\n"
+        "                    build_topo(child)\n"
+        "                topo.append(v)\n"
+        "        build_topo(self)\n"
+        "\n"
+        "        # go one variable at a time and apply the chain rule to get its gradient\n"
+        "        self.grad = 1\n"
+        "        for v in reversed(topo):\n"
+        "            v._backward()\n"
+    )
 
     assert result.source_state == "complete"
     assert backward.path == "micrograd/engine.py"
@@ -88,3 +116,17 @@ def test_manifest_path_escape_and_symlink_fail_closed(tmp_path, variant):
         scan_pinned_repo(repo, project_root=tmp_path)
 
     assert error.value.code == "invalid_metadata"
+
+
+def test_tampered_file_does_not_produce_locator_or_chunk(tmp_path):
+    repo = make_repo(tmp_path, {"module.py": b"def original(): return 1\n"})
+    (tmp_path / "snapshot/module.py").write_bytes(b"def changed(): return 2\n")
+
+    result = scan_pinned_repo(repo, project_root=tmp_path)
+
+    assert result.source_state == "incomplete"
+    assert result.facts == ()
+    assert result.chunks == ()
+    assert [(issue.path, issue.code) for issue in result.issues] == [
+        ("module.py", "file_mismatch"),
+    ]

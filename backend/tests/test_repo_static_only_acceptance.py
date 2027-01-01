@@ -25,6 +25,8 @@ def _fail_boundary(name):
 def test_scan_and_persist_never_execute_import_or_network(migrated, tmp_path, monkeypatch):
     marker = tmp_path / "executed"
     content = (
+        "from pathlib import Path\n"
+        f'Path("{marker}").write_text("executed")\n'
         "import evil_repo_module\n"
         f'command = "git clone https://example.invalid/repo {marker}"\n'
         "def safe_function():\n"

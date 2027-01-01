@@ -176,6 +176,37 @@ def fail_active_attempt(
     return True
 
 
+def retry_active_attempt(
+    session: Session,
+    job_id: UUID,
+    token: UUID,
+    error_code: str,
+    safe_message: str,
+) -> bool:
+    """Requeue a live attempt or finish it when its retry budget is exhausted."""
+    try:
+        job = lock_active_attempt(session, job_id, token)
+    except ValueError:
+        return False
+    now = _clock(session)
+    job.error_code = error_code
+    job.error_message_safe = safe_message
+    job.lease_token = None
+    job.lease_expires_at = None
+    job.updated_at = now
+    if job.attempt_count < job.max_attempts:
+        job.state = "queued"
+        job.finished_at = None
+        job.available_at = now + timedelta(
+            seconds=min(300, 5 * (2 ** (job.attempt_count - 1)))
+        )
+    else:
+        job.state = "failed"
+        job.finished_at = now
+    session.flush()
+    return True
+
+
 def heartbeat(session: Session, job_id: UUID, token: UUID) -> bool:
     """Extend a still-live lease without changing attempt_count."""
     job = session.scalar(sa.select(Job).where(Job.id == job_id)

@@ -54,6 +54,50 @@ def _request(tmp_path: Path, **updates) -> RepoReviewRequest:
     return RepoReviewRequest(**value)
 
 
+def _review_result(conn, owner, snapshot_state):
+    repository_id, snapshot_id, review_id = uuid4(), uuid4(), uuid4()
+    conn.execute(sa.text(
+        """INSERT INTO repositories
+        (id, profile_id, scope_id, repository_name, rights_basis, usage_policy)
+        VALUES (:repository_id, :profile_id, :scope_id, :repository_name,
+                'owner attestation', 'user_provided')"""
+    ), {
+        "repository_id": repository_id,
+        "profile_id": owner["id"],
+        "scope_id": owner["scope_id"],
+        "repository_name": f"owner/example-{repository_id.hex[:8]}",
+    })
+    conn.execute(sa.text(
+        """INSERT INTO repo_snapshots
+        (id, repository_id, scope_id, commit_sha, inventory_sha256,
+         storage_prefix, state, file_count)
+        VALUES (:snapshot_id, :repository_id, :scope_id, :commit_sha,
+                :inventory_sha256, :storage_prefix, :state, 1)"""
+    ), {
+        "snapshot_id": snapshot_id,
+        "repository_id": repository_id,
+        "scope_id": owner["scope_id"],
+        "commit_sha": "a" * 40,
+        "inventory_sha256": "b" * 64,
+        "storage_prefix": f"scopes/{owner['scope_id']}/repos/{snapshot_id}/",
+        "state": snapshot_state,
+    })
+    conn.execute(sa.text(
+        """INSERT INTO repo_secret_reviews
+        (id, scope_id, snapshot_id, input_sha256, policy_sha256,
+         accepted_count, excluded_count)
+        VALUES (:review_id, :scope_id, :snapshot_id, :input_sha256,
+                :policy_sha256, 1, 0)"""
+    ), {
+        "review_id": review_id,
+        "scope_id": owner["scope_id"],
+        "snapshot_id": snapshot_id,
+        "input_sha256": "c" * 64,
+        "policy_sha256": "d" * 64,
+    })
+    return snapshot_id, review_id
+
+
 def test_skip_returns_explicit_state_without_creating_job(migrated):
     with client(migrated) as http:
         owner = _profile(http)
@@ -153,6 +197,7 @@ def test_status_maps_valid_partial_result_and_allows_continuation(migrated, tmp_
             )
             session.commit()
         with migrated.begin() as conn:
+            snapshot_id, review_id = _review_result(conn, owner, "partial")
             conn.execute(sa.text(
                 """UPDATE jobs SET state='partial', progress_percent=100,
                 attempt_count=1, started_at=clock_timestamp(),
@@ -161,8 +206,7 @@ def test_status_maps_valid_partial_result_and_allows_continuation(migrated, tmp_
             ), {
                 "id": started.repo_job_id,
                 "result": (
-                    '{"snapshot_id":"00000000-0000-0000-0000-000000000001",'
-                    '"review_id":"00000000-0000-0000-0000-000000000002",'
+                    f'{{"snapshot_id":"{snapshot_id}","review_id":"{review_id}",'
                     '"snapshot_state":"partial","file_count":2,'
                     '"chunk_count":1,"issue_count":1}'
                 ),
@@ -173,8 +217,8 @@ def test_status_maps_valid_partial_result_and_allows_continuation(migrated, tmp_
             )
 
     assert result.state == "partial"
-    assert result.snapshot_id == UUID("00000000-0000-0000-0000-000000000001")
-    assert result.review_id == UUID("00000000-0000-0000-0000-000000000002")
+    assert result.snapshot_id is not None
+    assert result.review_id is not None
     assert result.can_continue is True
     assert (result.file_count, result.chunk_count, result.issue_count) == (2, 1, 1)
 

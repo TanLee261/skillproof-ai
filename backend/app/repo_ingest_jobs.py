@@ -14,6 +14,7 @@ from sqlalchemy.orm import Session
 from app.jobs import enqueue
 from app.models.job import Job
 from app.models.scope import Profile, Scope
+from app.document_inputs import PRIVATE_STORAGE_ROOT
 
 _REPO = re.compile(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+\Z")
 _COMMIT = re.compile(r"[0-9a-fA-F]{40}\Z")
@@ -31,9 +32,10 @@ class RepoIngestRequest:
     usage_policy: str
     rights_basis: str
     idempotency_key: str
+    storage_root: Path = PRIVATE_STORAGE_ROOT
 
 
-def _validated(request: RepoIngestRequest) -> tuple[dict[str, object], Path]:
+def _validated(request: RepoIngestRequest) -> tuple[dict[str, object], Path, Path]:
     if not isinstance(request.project_root, Path):
         raise ValueError("project_root must be a local path")
     try:
@@ -64,13 +66,17 @@ def _validated(request: RepoIngestRequest) -> tuple[dict[str, object], Path]:
         json.dumps(repository, sort_keys=True, separators=(",", ":"))
     except (TypeError, ValueError):
         raise ValueError("invalid repository request") from None
-    return repository, root
+    try:
+        storage_root = request.storage_root.expanduser().resolve()
+    except (OSError, RuntimeError):
+        raise ValueError("storage_root unavailable") from None
+    return repository, root, storage_root
 
 
-def _fingerprint(repository: Mapping[str, object], root: Path,
+def _fingerprint(repository: Mapping[str, object], root: Path, storage_root: Path,
                  usage_policy: str, rights_basis: str) -> str:
     payload = {
-        "repository": repository, "project_root": str(root),
+        "repository": repository, "project_root": str(root), "storage_root": str(storage_root),
         "usage_policy": usage_policy, "rights_basis": rights_basis,
     }
     return sha256(json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
@@ -79,14 +85,16 @@ def _fingerprint(repository: Mapping[str, object], root: Path,
 def enqueue_repo_ingest(
     session: Session, profile_id: UUID, request: RepoIngestRequest,
 ) -> UUID:
-    repository, root = _validated(request)
+    repository, root, storage_root = _validated(request)
     scope = session.scalar(sa.select(Scope).join(
         Profile, Profile.scope_id == Scope.id
     ).where(Profile.id == profile_id, Scope.kind == "profile",
             Scope.state == "active").with_for_update().execution_options(populate_existing=True))
     if scope is None:
         raise ValueError("active profile not found")
-    fingerprint = _fingerprint(repository, root, request.usage_policy, request.rights_basis)
+    fingerprint = _fingerprint(
+        repository, root, storage_root, request.usage_policy, request.rights_basis,
+    )
     try:
         job_id = enqueue(session, scope.id, "repo_ingest", request.idempotency_key, fingerprint)
     except ValueError as error:
@@ -102,6 +110,7 @@ def enqueue_repo_ingest(
             "project_root": str(root),
             "usage_policy": request.usage_policy,
             "rights_basis": request.rights_basis,
+            "storage_root": str(storage_root),
         }
         session.flush()
     return job_id
